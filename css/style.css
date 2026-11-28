@@ -35,7 +35,7 @@ a { color: var(--line); }
 @keyframes glitch { 0% { transform: translateX(0) } 20% { transform: translateX(-3px) } 40% { transform: translateX(2px) } 60% { transform: none } }
 
 /* ── 바탕화면 ─────────────────────────────── */
-.device { position: relative; width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden;
+.device { position: relative; container-type: inline-size; width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden;
   background: linear-gradient(180deg, #7C6CD6 0%, #9C86E2 45%, #C5A4EE 80%, #E2C0F2 100%); }
 @media (max-width: 420px), (max-height: 860px) { body { align-items: stretch; } .device { width: 100%; max-width: 430px; height: 100dvh; margin: 0 auto; } }
 .stars { position: absolute; inset: 0; pointer-events: none; }
@@ -353,3 +353,56 @@ body.mini .screen { flex: 1; height: auto; }
   .gaugebody { padding: 4px 8px; gap: 2px; }
   .gauge .bar { height: 12px; }
 }
+
+/* ── TV는 비율대로, 아래 빈 바탕화면에 팝업이 뜸 ── */
+.tvplayer .screen-row { flex: 1 1 auto; min-height: 150px; max-height: none; height: auto; }
+/* 세로로 긴 TV: 방을 아래에 붙이고, 위쪽은 같은 벽색 + 천장 장식 */
+.stage.bottom { top: auto; bottom: 0; transform: translateX(-50%) scale(var(--sc, 1)); transform-origin: 50% 100%; }
+#tv-screen { background-color: var(--wall, #111); }
+#tv-screen.asleep { background-color: color-mix(in srgb, var(--wall, #111) 40%, #3A3466); }
+.ceiling { position: absolute; left: 0; right: 0; top: 0; height: 34px; pointer-events: none; filter: brightness(var(--dim, 1));
+  background:
+    radial-gradient(circle at 10px 18px, #FFE45A 3px, transparent 4px) 0 0 / 40px 34px repeat-x,
+    radial-gradient(circle at 30px 22px, #FF6ACB 3px, transparent 4px) 0 0 / 40px 34px repeat-x,
+    linear-gradient(180deg, rgba(255,255,255,.35) 0 6px, rgba(58,42,122,.35) 6px 8px, transparent 8px); }
+.ceiling::after { content: ''; position: absolute; left: 0; right: 0; top: 12px; height: 12px;
+  background: radial-gradient(ellipse 22px 10px at 20px 0, transparent 9px, rgba(58,42,122,.55) 9px 10px, transparent 11px) 0 0 / 40px 12px repeat-x; }
+#tv-screen.asleep .ceiling { opacity: .45; }
+/* 알림 팝업과 돌보기 창은 위에서 내려옴 (바닥의 캐릭터를 가리지 않게) */
+#popwin { top: calc(env(safe-area-inset-top, 0px) + 66px); bottom: auto; }
+#popwin.show, #tv-carepop .carewin { animation: dropIn .16s steps(3); }
+@keyframes dropIn { from { opacity: 0; transform: translateY(-8px) } to { opacity: 1; transform: none } }
+#tv-carepop .carewin { top: 62px; bottom: auto; max-height: calc(100% - 140px); overflow-y: auto; }
+@media (max-height: 820px) {
+  #popwin { top: calc(env(safe-area-inset-top, 0px) + 58px); }
+  #tv-carepop .carewin { top: 54px; }
+}
+@media (max-height: 680px) {
+  #popwin { top: calc(env(safe-area-inset-top, 0px) + 50px); }
+  #tv-carepop .carewin { top: 46px; }
+}
+.iconrow { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+#popwin { position: absolute; left: 14px; right: 14px; bottom: calc(54px + env(safe-area-inset-bottom, 0px)); z-index: 75; display: none; }
+#popwin.show { display: block; animation: popIn .16s steps(3); }
+@keyframes popIn { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+.popwin { box-shadow: var(--raised), 3px 3px 0 rgba(42, 26, 90, .45); }
+.popbody { padding: 12px 12px 10px; gap: 10px; }
+.popbody .say { min-height: 0; }
+#tv-carepop .carewin { position: absolute; left: 10px; right: 10px; z-index: 30; }
+.gaugebox { background: var(--face); padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; }
+.bubble { position: absolute; z-index: 5; max-width: 180px; width: max-content; padding: 3px 6px; background: #FFFFE1; border: 1px solid #000; color: #000; font-family: var(--font); font-size: 11px; line-height: 1.35; opacity: 0; pointer-events: none; transition: opacity .2s steps(2); box-shadow: 2px 2px 0 rgba(0,0,0,.3); }
+.bubble.show { opacity: 1; }
+.bubble::after { content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -5px; border: 5px solid transparent; border-top-color: #000; border-bottom: 0; }
+@media (max-height: 820px) {
+  #popwin { left: 10px; right: 10px; }
+  .popbody { padding: 10px; gap: 8px; }
+}
+/* 돌보기 창의 상태 게이지: 세 칸을 한 줄로 (창 높이를 줄여 캐릭터를 가리지 않게) */
+.gaugebox { flex-direction: row; flex-wrap: wrap; gap: 4px 8px; }
+.gaugebox .gauge { flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 4px; font-size: 11px; }
+.gaugebox .gauge .lbl { width: auto; }
+.gaugebox .gauge .val { width: auto; }
+.gaugebox .gauge .bar { grid-column: 1 / -1; height: 10px; padding: 1px; gap: 1px; }
+.gaugebox .gauge .bar span { width: auto; flex: 1 1 0; }
+.gaugebox > .small { flex-basis: 100%; }
+.carewin .saybody { gap: 6px; padding: 8px; }

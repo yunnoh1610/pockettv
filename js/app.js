@@ -7,6 +7,7 @@
     if (!PT.screens[name]) name = 'tv';
     /* 친구를 아직 안 골랐으면 TV 대신 고르기 화면 */
     if (!PT.S.character && ['tv', 'profile', 'shop'].indexOf(name) >= 0) name = 'charselect';
+    if (name !== 'tv') PT.screens.tv.careOpen = false;
     if (name === 'shop' && params && params.cat) PT.screens.shop.cat = params.cat;
     cur = name;
     if (location.hash.slice(1) !== name) history.replaceState(null, '', location.pathname + location.search + '#' + name);
@@ -73,7 +74,9 @@
       PT.vhs[k](); PT.screens.tv.drawCmds(); PT.screens.tv.update();
     },
     /* 화면을 누르면 숨바꼭질 중엔 찾기, 평소엔 관찰 */
-    screenTap: function () { if (PT.R.hide) PT.findHidden(); else PT.doCare('look'); PT.screens.tv.update(); },
+    screenTap: function () { if (PT.R.hide) { PT.findHidden(); PT.screens.tv.update(); } else A.careOpen(); },
+    careOpen: function () { var t = PT.screens.tv; t.careOpen = !t.careOpen; closePop(); t.drawCare(); t.drawCmds(); },
+    popClose: function () { closePop(); },
     pickChar: function (el) {
       var S = PT.S, first = !S.character, id = el.dataset.id;
       S.character = id; PT.screens.tv.spriteSig = null;
@@ -282,9 +285,47 @@
     var a = e.target.closest('[data-act]'), g = e.target.closest('[data-go]');
     var toggler = a && (a.dataset.act === 'menu' || a.dataset.act === 'start');
     if (!toggler) closePops();
+    /* 알림 팝업 안의 단추: 먼저 알림을 닫고 동작 → 그 동작의 대답이 새 알림으로 뜸 */
+    var inPop = (a || g) && (a || g).closest('#popwin');
+    if (inPop && !(a && a.disabled)) closePop();
     if (g) { e.preventDefault(); PT.beep(440); PT.go(g.dataset.go); return; }
     if (a && A[a.dataset.act] && !a.disabled) { PT.audio && PT.S.opts.sound && PT.audio(); A[a.dataset.act](a); PT.save(); }
   }
+
+  /* ── 알림 팝업: 대사·초대·방송·버그·아픔 같은 일이 생기면 바탕화면 아래쪽에 창으로 뜸 ── */
+  var popTimer = null, popSerial = 0, popLevel = 0;
+  var POP_LEVEL = { say: 1, bc: 2, bug: 3, invite: 3, sick: 4 };
+  function closePop() {
+    clearTimeout(popTimer); popLevel = 0;
+    var box = document.getElementById('popwin'); if (box) { box.classList.remove('show'); box.innerHTML = ''; }
+  }
+  PT.closePop = closePop;
+  function showPop(o) {
+    var box = document.getElementById('popwin');
+    if (!box || MINI) return;
+    var lv = POP_LEVEL[o.kind] || 1;
+    if (box.classList.contains('show') && lv < popLevel) return; /* 더 중요한 알림이 떠 있으면 가벼운 대사는 넘김 */
+    popSerial++; popLevel = lv;
+    var btns = (o.buttons || []).map(function (b, i) {
+      return '<button class="btn95' + (i === 0 ? ' focus' : '') + '" data-act="' + b[1] + '"' + (b[2] ? ' data-k="' + b[2] + '"' : '') + (b[3] != null ? ' data-v="' + b[3] + '"' : '') + '>' + b[0] + '</button>';
+    }).join('');
+    box.innerHTML = PT.nm(PT.ui.win({ title: PT.esc(o.title), icon: o.icon || '#E83A7A', off: o.off, btns: 'close', cls: 'popwin', label: o.title, body:
+      '<div class="wbody popbody" role="' + (lv >= 3 ? 'alertdialog' : 'status') + '"><div class="say">' + (o.ico || PT.ui.heart) + '<span>' + PT.esc(PT.nm(o.line)) + '</span></div>' + (btns ? '<div class="btnrow">' + btns + '</div>' : '') + '</div>' }))
+      .replace('<span class="wbtn" aria-hidden="true">×</span>', '<button class="wbtn" data-act="popClose" aria-label="알림 닫기">×</button>');
+    box.classList.remove('show'); void box.offsetWidth; box.classList.add('show');
+    clearTimeout(popTimer);
+    if (o.sec) popTimer = setTimeout(closePop, o.sec * 1000);
+  }
+  PT.onEvent = function (type, d) {
+    var tvs = PT.screens.tv, name = PT.charName();
+    /* 돌보기 창이 열려 있으면 대사는 그 창 안에 보이므로 따로 띄우지 않음 */
+    if (tvs.careOpen && cur === 'tv' && type !== 'sick') return;
+    if (type === 'say') showPop({ kind: 'say', title: name, line: d.line, sec: Math.max(3, Math.min(8, d.sec || 4)) });
+    else if (type === 'invite') showPop({ kind: 'invite', title: name, line: d.line, sec: 30, buttons: [['좋아', 'invite', '', 1], ['나중에', 'invite', '', 0]] });
+    else if (type === 'bc') showPop({ kind: 'bc', title: 'ON AIR · ' + d.title, icon: '#7A3FC8', line: d.line, sec: 12 });
+    else if (type === 'bug') showPop({ kind: 'bug', title: '알림', off: true, ico: PT.ui.info, line: '노이즈 버그가 ' + d.n + '마리 생겼어요. 오래 두면 ' + name + PT.josa(name, '이', '가') + ' 아플 수 있어요.', sec: 12, buttons: [['청소하기', 'care', 'clean'], ['나중에', 'popClose']] });
+    else if (type === 'sick') showPop({ kind: 'sick', title: '경고', ico: PT.ui.warn, line: d.line, sec: 0, buttons: [['수리하기', 'care', 'repair'], ['나중에', 'popClose']] });
+  };
   function onChange(e) {
     var el = e.target.closest('[data-ch]');
     if (!el || !CH[el.dataset.ch]) return;
@@ -376,7 +417,7 @@
     PT.R.nextActAt = PT.now() + 8000;
     document.addEventListener('click', onClick);
     document.addEventListener('change', onChange);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closePops(); if (document.querySelector('.modal')) A.closeModal(); } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closePops(); closePop(); if (document.querySelector('.modal')) A.closeModal(); } });
     document.addEventListener('input', function (e) { var el = e.target.closest('[data-ch]'); if (el && el.tagName !== 'SELECT' && el.type !== 'time') onChange(e); });
     if (MINI) { renderMini(); applyTheme(); }
     else {

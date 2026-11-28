@@ -63,15 +63,18 @@
     if (!S.lastBugAt) S.lastBugAt = now;
     var due = Math.floor((now - S.lastBugAt) / every);
     if (due > 0) {
+      var had = S.bugs.length;
       /* 먼저 생긴 버그는 치울 때까지 남아 있으므로, 빈자리는 앞쪽 시각부터 채운다 */
       for (var i = 0; i < due && S.bugs.length < C.bugMax; i++) {
         S.bugs.push({ id: PT.uid(), t: S.lastBugAt + (i + 1) * every, x: 16 + Math.floor(Math.random() * 280) });
       }
       S.lastBugAt += due * every;
+      if (S.bugs.length > had) PT.ev('bug', { n: S.bugs.length });
     }
     if (!S.sick && S.bugs.length && now - S.bugs[0].t >= C.sickAfterMin * 60000) {
       S.sick = true; S.sickSince = now;
-      PT.say('지지직… 몸이 이상해. 버그가 너무 오래 있었나 봐.', 6);
+      PT.R.line = '지지직… 몸이 이상해. 버그가 너무 오래 있었나 봐.'; PT.R.lineUntil = now + 6000;
+      PT.ev('sick', { line: PT.R.line });
       PT.notify('수리가 필요해요', '노이즈 버그를 오래 두었더니 아파요');
     }
   };
@@ -324,7 +327,9 @@
   };
 
   /* ── 대사 ── */
-  PT.say = function (line, sec) { PT.R.line = line; PT.R.lineUntil = PT.now() + (sec || 4) * 1000; };
+  /* 화면 쪽 이벤트 훅: app.js가 PT.onEvent를 정하면 팝업으로 보여 줌 */
+  PT.ev = function (type, data) { if (PT.onEvent) { try { PT.onEvent(type, data || {}); } catch (e) { /* 화면 오류가 생활 시뮬레이션을 멈추지 않게 */ } } };
+  PT.say = function (line, sec) { PT.R.line = line; PT.R.lineUntil = PT.now() + (sec || 4) * 1000; PT.ev('say', { line: line, sec: sec || 4 }); };
   PT.currentLine = function () {
     var R = PT.R, now = PT.now();
     if (R.hide) return '숨었어~ 화면을 눌러서 찾아봐!';
@@ -361,6 +366,7 @@
   function careAnim(kind, line, o) {
     PT.R.care = Object.assign({ kind: kind, line: line, until: PT.now() + 3500 }, o || {});
     PT.R.invite = null;
+    PT.ev('say', { line: line, sec: 3.5, care: true });
     var base = Math.max(PT.now(), PT.R.eatUntil || 0);
     PT.R.happyUntil = base + PT.CARE_CFG.happySec * 1000;
   }
@@ -624,6 +630,7 @@
       var giftToday = S.flags.giftDay === PT.dateKey(now);
       if (!giftToday && Math.random() < 0.4) R.invite = { kind: 'gift', line: '저기… 너 주려고 뭘 준비했어. 받아 줄래?', until: now + 30000 };
       else R.invite = { kind: 'play', line: PT.pick(['심심해! 나랑 놀자!', '공놀이 할래?', '잠깐 나 좀 봐 줘!']), until: now + 30000 };
+      PT.ev('invite', R.invite);
     }
     /* 특별 방송 */
     if (S.opts.bc && Math.random() < 1 / 600) PT.startBroadcast();
@@ -656,6 +663,7 @@
       else line = '모모 홈쇼핑! 오늘은 다 팔렸어요~';
     }
     PT.R.bc = { title: b.title, line: line, until: PT.now() + 25000 };
+    PT.ev('bc', PT.R.bc);
   };
   PT.price = function (it) {
     var s = PT.S.sale;

@@ -32,6 +32,7 @@
     pause: dico([[2, 2, 2, 5, V], [5, 2, 2, 5, V]]),
     stop: dico([[2, 2, 5, 5, V]]),
     rec: dico([[3, 2, 3, 5, RD], [2, 3, 5, 3, RD], [3, 3, 1, 1, '#FFFFFF']]),
+    care: dico([[2, 2, 2, 1, RD], [5, 2, 2, 1, RD], [1, 3, 7, 2, RD], [2, 5, 5, 1, RD], [3, 6, 3, 1, RD], [4, 7, 1, 1, RD], [2, 3, 1, 1, '#FFFFFF']]),
     eject: dico([[4, 2, 1, 1, V], [3, 3, 3, 1, V], [2, 4, 5, 1, V], [2, 6, 5, 1, V]])
   };
   var STARTICO = svg(16, 14, 8, 7, [[0, 1, 8, 5, '#7A3FC8'], [1, 2, 6, 3, '#A6CAF0'], [2, 0, 1, 1, '#000'], [5, 0, 1, 1, '#000'], [2, 6, 4, 1, '#000']]);
@@ -74,7 +75,7 @@
   }
   function grp(legend, body, cls) { return '<fieldset class="grp' + (cls ? ' ' + cls : '') + '"><legend class="lg">' + legend + '</legend>' + body + '</fieldset>'; }
   function tile(x) { return '<div class="tile"><div class="k">' + x[0] + '</div><div class="v num">' + x[1] + '</div></div>'; }
-  PT.ui = { win: win, page: page, taskbar: taskbar };
+  PT.ui = { win: win, page: page, taskbar: taskbar, heart: HEART('#E83A7A'), warn: WARN, info: INFO };
 
   /* 드롭다운 메뉴 · 시작 메뉴 항목: [라벨, 동작, 값, 체크 여부, 비활성] */
   PT.MENUS = {
@@ -128,10 +129,11 @@
   PT.tvStageHTML = function () {
     return '<div class="stage" id="tv-stage"><div class="room" id="tv-room" style="position:absolute;inset:0"></div>' +
       '<div class="night-veil" id="tv-dark"></div><div id="tv-moon" class="moon-item"></div><div id="tv-bugs"></div>' +
-      '<div class="momo" id="tv-momo"><div id="tv-body" style="position:relative"><div id="tv-sprite"></div><div id="tv-prop"></div><div id="tv-fx"></div></div></div></div>';
+      '<div class="momo" id="tv-momo"><div id="tv-body" style="position:relative"><div id="tv-sprite"></div><div id="tv-prop"></div><div id="tv-fx"></div></div></div>' +
+      '<div class="bubble" id="tv-bubble" aria-hidden="true"></div></div>';
   };
   PT.tvScreenHTML = function () {
-    return '<div class="screen" id="tv-screen" data-act="screenTap">' + PT.tvStageHTML() +
+    return '<div class="screen" id="tv-screen" data-act="screenTap"><div class="ceiling" aria-hidden="true"></div>' + PT.tvStageHTML() +
       '<div id="tv-track" style="position:absolute;left:0;right:0;height:12px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 2px,transparent 2px 8px);opacity:.35;animation:track 8s linear infinite;pointer-events:none"></div>' +
       '<div class="osd" id="tv-badges" style="position:absolute;right:8px;top:6px;font-size:11px;text-align:right"></div>' +
       '<div class="osd" id="tv-rec" style="position:absolute;left:10px;top:8px;font-size:18px;display:none;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:50%;background:#FF3B3B;animation:blink .8s steps(1) infinite"></span>REC</div>' +
@@ -142,21 +144,36 @@
   var SB = '<div class="sb" aria-hidden="true"><span class="sbb">' + svg(7, 4, 7, 4, [[3, 0, 1, 1], [2, 1, 3, 1], [1, 2, 5, 1], [0, 3, 7, 1]]) + '</span><span style="flex:1;position:relative"><span class="sbb" style="position:absolute;left:0;right:0;top:30px;height:60px"></span></span><span class="sbb">' + svg(7, 4, 7, 4, [[0, 0, 7, 1], [1, 1, 5, 1], [2, 2, 3, 1], [3, 3, 1, 1]]) + '</span></div>';
   tv.render = function () {
     tv.room = null;
-    var vk = [['rew', '되감기'], ['play', '재생'], ['pause', '멈춤'], ['stop', '정지'], ['rec', '녹화'], ['eject', '꺼내기']];
+    var vk = [['rew', '되감기'], ['play', '재생'], ['pause', '멈춤'], ['stop', '정지'], ['rec', '녹화'], ['eject', '꺼내기'], ['care', '돌보기']];
     return page('tv',
       win({ titleId: 'tv-wtitle', title: '', icon: '#FFE45A', label: '재생 중인 영상', cls: 'fill tvplayer', menu: [['file', '파일'], ['tape', '테이프'], ['view', '보기'], ['help', '도움말']],
         body: '<div class="screen-row">' + PT.tvScreenHTML() + SB + '</div>',
         status: [{ id: 'tv-status', html: '' }, { id: 'tv-counter', w: 74, html: '' }] }) +
-      '<section class="iconrow" aria-label="비디오 컨트롤" id="tv-icons">' + vk.map(function (k) { return '<button class="dicon" data-act="vhs" data-k="' + k[0] + '" aria-label="' + k[1] + '"><span class="ico">' + PT.DICON[k[0]] + '</span>' + k[1] + '</button>'; }).join('') + '</section>' +
-      win({ titleId: 'tv-who', title: '모모', btns: 'close', cls: 'indent-l', label: '모모의 말', body:
-        '<div class="wbody saybody" aria-live="polite"><div class="say">' + HEART('#E83A7A') + '<span id="tv-line"></span></div>' +
-        '<div class="invite" id="tv-invite" style="display:none"><button class="btn95 focus" data-act="invite" data-v="1">좋아</button><button class="btn95" data-act="invite" data-v="0">나중에</button></div>' +
-        '<div class="caregrid" id="tv-cmds"></div><div class="caregrid more" id="tv-more"></div></div>' }) +
-      win({ title: '상태.txt', off: true, btns: 'close', cls: 'indent-r', label: '모모 상태', body: '<div class="wbody gaugebody" id="tv-gauges"></div>' }));
+      '<section class="iconrow" aria-label="비디오 컨트롤" id="tv-icons">' + vk.map(function (k) { return '<button class="dicon" data-act="' + (k[0] === 'care' ? 'careOpen' : 'vhs') + '" data-k="' + k[0] + '" aria-label="' + k[1] + '"' + (k[0] === 'care' ? ' aria-haspopup="dialog"' : '') + '><span class="ico">' + PT.DICON[k[0]] + '</span>' + k[1] + '</button>'; }).join('') + '</section>' +
+      '<div id="tv-carepop"></div>');
   };
-  tv.mount = function () { tv.spriteSig = tv.propSig = tv.bugSig = tv.cmdSig = null; tv.drawCmds(); tv.update(true); };
+  /* 돌보기 팝업: 화면을 누르거나 [돌보기] 아이콘으로 열고 닫음. 상태.txt 게이지와 돌봄 버튼이 함께 있음 */
+  tv.careOpen = false;
+  tv.drawCare = function () {
+    var box = document.getElementById('tv-carepop');
+    if (!box) return;
+    if (!tv.careOpen) { box.innerHTML = ''; return; }
+    box.innerHTML = PT.nm(win({ titleId: 'tv-who', title: PT.charName() + ' 돌보기', icon: '#E83A7A', btns: 'close', cls: 'popwin carewin', label: '돌보기', body:
+      '<div class="wbody saybody" aria-live="polite"><div class="say">' + HEART('#E83A7A') + '<span id="tv-line"></span></div>' +
+      '<div class="invite" id="tv-invite" style="display:none"><button class="btn95 focus" data-act="invite" data-v="1">좋아</button><button class="btn95" data-act="invite" data-v="0">나중에</button></div>' +
+      '<div class="caregrid" id="tv-cmds"></div><div class="caregrid more" id="tv-more"></div>' +
+      '<div class="sunk gaugebox" id="tv-gauges"></div></div>' }).replace('<span class="wbtn" aria-hidden="true">×</span>', '<button class="wbtn" data-act="careOpen" aria-label="돌보기 닫기">×</button>'));
+    tv.cmdSig = null;
+    tv.drawCmds(); tv.update();
+  };
+  tv.mount = function () { tv.spriteSig = tv.propSig = tv.bugSig = tv.cmdSig = null; tv.bubbleText = null; tv.drawCare(); tv.drawCmds(); tv.update(true); };
   tv.drawCmds = function () {
     var S = PT.S, v = S.vcr, el = document.getElementById('tv-cmds');
+    document.querySelectorAll('#tv-icons .dicon').forEach(function (b) {
+      var k = b.dataset.k, on = (k === 'play' && v.mode === 'play') || (k === 'pause' && v.mode === 'pause') || (k === 'stop' && v.mode === 'stop') || (k === 'care' && tv.careOpen);
+      b.classList.toggle('on', on); b.setAttribute(k === 'care' ? 'aria-expanded' : 'aria-pressed', on);
+    });
+    tv.cmdSig = v.mode + v.repeat + !!v.resume + PT.isAsleep() + v.tape + S.sick + tv.more + tv.careOpen;
     if (!el) return;
     var btn = function (k, first) {
       var c = PT.CARE[k], label = k === 'sleep' && PT.isAsleep() ? '불 켜기' : c.label, dis = k === 'repair' && !S.sick;
@@ -164,16 +181,10 @@
     };
     el.innerHTML = ['feed', 'clean', 'sleep', 'repair'].map(function (k, i) { return btn(k, i === 0); }).join('') +
       '<button class="btn95" data-act="careMore" aria-expanded="' + tv.more + '" aria-label="' + (tv.more ? '다른 돌봄 접기' : '다른 돌봄 더 보기') + '">' + (tv.more ? '접기 ▲' : '더 ▼') + '</button>';
-    var more = ['pet', 'hug', 'ball', 'talk', 'hide', 'snack', 'wash', 'dress', 'music', 'tea'];
+    var more = ['pet', 'hug', 'ball', 'talk', 'hide', 'snack', 'wash', 'dress', 'music', 'tea', 'look'];
     var mg = document.getElementById('tv-more');
     mg.innerHTML = tv.more ? more.map(function (k) { return btn(k); }).join('') : '';
     mg.style.display = tv.more ? '' : 'none';
-    var icons = document.querySelectorAll('#tv-icons .dicon');
-    icons.forEach(function (b) {
-      var k = b.dataset.k, on = (k === 'play' && v.mode === 'play') || (k === 'pause' && v.mode === 'pause') || (k === 'stop' && v.mode === 'stop');
-      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
-    });
-    tv.cmdSig = v.mode + v.repeat + !!v.resume + PT.isAsleep() + v.tape + S.sick + tv.more;
   };
   function osdInfo() {
     var S = PT.S, v = S.vcr, t = PT.curTape();
@@ -195,7 +206,7 @@
     if (!$('tv-screen')) return;
     var sc = PT.sceneNow();
     PT.fitStage($('tv-screen'));
-    if (sc.room !== tv.room) { tv.room = sc.room; $('tv-room').innerHTML = PT.roomHTML(sc.room); $('tv-screen').classList.add('glitch'); setTimeout(function () { var s = $('tv-screen'); if (s) s.classList.remove('glitch'); }, 600); }
+    if (sc.room !== tv.room) { tv.room = sc.room; $('tv-room').innerHTML = PT.roomHTML(sc.room); $('tv-screen').style.setProperty('--wall', (PT.ROOMS[sc.room] || PT.ROOMS.home).wall); $('tv-screen').classList.add('glitch'); setTimeout(function () { var s = $('tv-screen'); if (s) s.classList.remove('glitch'); }, 600); }
     var paused = v.mode === 'pause', stopped = v.mode === 'stop';
     $('tv-room').style.filter = 'brightness(' + (stopped ? 0.62 : paused ? 0.8 : 1) + ')';
     $('tv-track').style.opacity = paused ? 0.9 : 0.35;
@@ -212,6 +223,8 @@
       $('tv-moon').innerHTML = sleeping ? PT.itemSprite('moon', 3, '달') : '';
     }
     $('tv-dark').style.opacity = sleeping ? 1 : 0;
+    $('tv-screen').classList.toggle('asleep', sleeping);
+    $('tv-screen').style.setProperty('--dim', stopped ? 0.62 : paused ? 0.8 : 1);
     $('tv-stage').classList.toggle('sick', state === 'sick');
     var bugSig = (S.bugs || []).map(function (b) { return b.id; }).join();
     if (tv.bugSig !== bugSig) {
@@ -245,16 +258,25 @@
     var led = v.mode === 'play' ? '#2EC86A' : paused ? '#F5C400' : '#E83A7A';
     if ($('tv-status')) $('tv-status').innerHTML = '<span class="led" style="background:' + led + '"></span>' + esc(v.mode === 'play' ? 'PLAY ▶' : paused ? 'PAUSE ❚❚' : 'STOP ■') + ' · ' + esc(PT.nm(title));
     if ($('tv-counter')) $('tv-counter').textContent = PT.fmt(stopped ? 0 : PT.elapsed());
-    $('tv-line').textContent = PT.nm(PT.currentLine());
-    if ($('tv-who')) $('tv-who').textContent = PT.charName();
-    $('tv-invite').style.display = R.invite ? 'flex' : 'none';
+    if ($('tv-line')) $('tv-line').textContent = PT.nm(PT.currentLine());
+    if ($('tv-invite')) $('tv-invite').style.display = R.invite ? 'flex' : 'none';
+    /* 평소 혼잣말은 캐릭터 머리 위 말풍선으로 잠깐 */
+    var bub = $('tv-bubble');
+    if (bub) {
+      var now = PT.now(), ambient = !(R.line && now < R.lineUntil) && !care && !R.hide && !R.invite && !tv.careOpen;
+      var txt = PT.nm(PT.currentLine());
+      if (ambient && txt !== tv.bubbleText) { tv.bubbleText = txt; tv.bubbleUntil = now + 6000; bub.textContent = txt; }
+      var showB = ambient && now < (tv.bubbleUntil || 0) && !R.moving;
+      bub.classList.toggle('show', showB);
+      if (showB) { bub.style.left = Math.max(4, Math.min(344 - 184, R.x + 39 - 90)) + 'px'; bub.style.bottom = Math.min(200, R.b + 92) + 'px'; }
+    }
     /* 상태.txt */
     var st = S.stats;
     if ($('tv-gauges')) $('tv-gauges').innerHTML = [['포만감', st.full], ['행복', st.happy], ['에너지', st.energy]].map(function (x) {
       var segs = ''; for (var k = 0; k < 12; k++) segs += '<span style="background:' + (k < Math.round(x[1] / 100 * 12) ? '#0A246A' : 'transparent') + '"></span>';
       return '<div class="gauge"><span class="lbl">' + x[0] + '</span><div class="bar">' + segs + '</div><span class="val num">' + Math.round(x[1]) + '</span></div>';
     }).join('') + '<div class="small muted" style="display:flex;justify-content:space-between"><span>' + esc(label) + '</span><span class="num">D+' + PT.daysTogether() + '</span></div>';
-    var sig2 = v.mode + v.repeat + !!v.resume + PT.isAsleep() + v.tape + S.sick + tv.more;
+    var sig2 = v.mode + v.repeat + !!v.resume + PT.isAsleep() + v.tape + S.sick + tv.more + tv.careOpen;
     if (sig2 !== tv.cmdSig) tv.drawCmds();
   };
 
@@ -498,8 +520,10 @@
     var st = scr.querySelector('.stage'); if (!st) return;
     var W = scr.clientWidth, H = scr.clientHeight, s;
     if (!W || !H) return;
-    if (H / W > 248 / 344) { s = W / 344; st.style.height = Math.ceil(H / s) + 'px'; }
-    else { s = Math.max(W / 344, H / 248); st.style.height = ''; }
+    var tall = H / W > 248 / 344;
+    s = tall ? W / 344 : Math.max(W / 344, H / 248);
+    st.classList.toggle('bottom', tall);
+    st.style.height = '';
     st.style.setProperty('--sc', s.toFixed(4));
   };
   mem.tick = function () {

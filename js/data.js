@@ -239,7 +239,7 @@ PT.CARE = {
   pet: { label: '쓰담', icon: 'heart' }, hug: { label: '안기', icon: 'hug' }, ball: { label: '공놀이', icon: 'ball' },
   talk: { label: '말걸기', icon: 'talk' }, hide: { label: '숨바꼭질', icon: 'eye' },
   snack: { label: '간식', icon: 'candy' }, wash: { label: '씻기', icon: 'drop' }, dress: { label: '옷', icon: 'shirt' },
-  music: { label: '음악', icon: 'note' }, tea: { label: '차', icon: 'cup' }
+  music: { label: '음악', icon: 'note' }, tea: { label: '차', icon: 'cup' }, look: { label: '관찰', icon: 'look' }
 };
 PT.VHS_PAGES = [
   { name: 'VHS', keys: ['rew', 'play', 'pause', 'stop', 'eject'] },
