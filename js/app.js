@@ -1,0 +1,412 @@
+/* 포켓티비 — 라우터, 버튼 동작, 배경 소리, 메인 루프 */
+(function () {
+  var app, cur = 'tv';
+  var MINI = /mini=1/.test(location.search);
+
+  PT.go = function (name, params) {
+    if (!PT.screens[name]) name = 'tv';
+    /* 친구를 아직 안 골랐으면 TV 대신 고르기 화면 */
+    if (!PT.S.character && ['tv', 'profile', 'shop'].indexOf(name) >= 0) name = 'charselect';
+    if (name === 'shop' && params && params.cat) PT.screens.shop.cat = params.cat;
+    cur = name;
+    if (location.hash.slice(1) !== name) history.replaceState(null, '', location.pathname + location.search + '#' + name);
+    PT.rerender(true);
+  };
+  PT.rerender = function (fresh) {
+    var sc = PT.screens[cur];
+    var scroller = app.querySelector('.scroll'), top = scroller && !fresh ? scroller.scrollTop : 0;
+    app.innerHTML = PT.nm(sc.render());
+    var s2 = app.querySelector('.scroll'); if (s2) s2.scrollTop = top;
+    if (sc.mount) sc.mount();
+    var ms = document.getElementById('mem-screen'); if (ms) PT.fitStage(ms);
+    applyTheme();
+  };
+  /* 토스트 상자는 다시 그릴 때 사라지지 않도록 바깥에 둔다 */
+  /* 상점에서 산 '창 색'은 활성 타이틀 바 색을 바꾼다 */
+  function applyTheme() {
+    var S = PT.S, f = PT.SHOP.frame.filter(function (x) { return x.id === S.frame; })[0] || PT.SHOP.frame[0];
+    document.documentElement.style.setProperty('--tb1', f.colors[0]);
+    document.documentElement.style.setProperty('--tb2', f.colors[1]);
+    document.body.classList.toggle('nostars', !S.opts.dots);
+  }
+  /* ── 드롭다운 · 시작 메뉴 ── */
+  function closePops() { document.querySelectorAll('.pop').forEach(function (p) { p.remove(); }); document.querySelectorAll('.mitem.open').forEach(function (m) { m.classList.remove('open'); }); }
+  PT.closePops = closePops;
+
+  /* ── 버튼 동작 ── */
+  var A = {
+    care: function (el) { PT.doCare(el.dataset.k); PT.screens.tv.update(); PT.screens.tv.drawCmds(); },
+    careMore: function () { var t = PT.screens.tv; t.more = !t.more; t.drawCmds(); },
+    menu: function (el) {
+      var open = el.classList.contains('open');
+      closePops();
+      if (open) return;
+      var pop = document.createElement('div');
+      pop.className = 'pop'; pop.setAttribute('role', 'menu');
+      pop.style.left = el.offsetLeft + 'px'; pop.style.top = '20px';
+      pop.innerHTML = PT.nm(PT.menuHTML(el.dataset.v));
+      el.classList.add('open'); el.parentNode.appendChild(pop);
+      var first = pop.querySelector('.pitem:not([disabled])'); if (first) first.focus();
+    },
+    start: function (el) {
+      var open = document.querySelector('.startmenu');
+      closePops();
+      if (open) return;
+      var pop = document.createElement('div');
+      pop.className = 'pop startmenu'; pop.setAttribute('role', 'menu');
+      pop.innerHTML = '<span class="banner" aria-hidden="true">포켓티비 98</span><div class="items">' + PT.nm(PT.menuHTML('start')) + '</div>';
+      el.parentNode.appendChild(pop);
+      var first = pop.querySelector('.pitem'); if (first) first.focus();
+    },
+    about: function () {
+      modal(PT.ui.win({ title: '포켓티비 정보', btns: 'close', body: '<div class="wbody"><div style="display:flex;gap:12px;align-items:center"><span class="portrait-sm">' + PT.charSprite({ state: 'happy', scale: 2, label: false }) + '</span><div class="stack"><b>포켓티비 VHS 에디션</b><span class="small">버전 2.0 · 함께한 지 ' + PT.daysTogether() + '일</span><span class="small muted">' + PT.esc(PT.charName()) + PT.josa(PT.charName(), '과', '와') + ' 함께 테이프를 넣고, 녹화하고, 추억을 모아요.</span></div></div><div class="btnrow"><button class="btn95 focus" data-act="closeModal">확인</button></div></div>' }));
+    },
+    apply: function () { PT.save(); PT.toast('설정을 적용했어요'); },
+    setTab: function (el) { PT.screens.settings.tab = el.dataset.v; PT.rerender(true); },
+    vhs: function (el) {
+      var k = el.dataset.k;
+      if (k === 'rec') { PT.record(); PT.screens.tv.update(); return; }
+      if (k === 'rew') { PT.screens.memories.filterTape = PT.S.vcr.mode === 'stop' ? null : PT.S.vcr.tape; PT.screens.memories.tab = 'list'; PT.screens.memories.sel = null; PT.go('memories'); return; }
+      if (k === 'eject') { PT.vhs.stop(); if (PT.S.opts.intro) PT.go('intro'); else PT.go('library'); return; }
+      if (k === 'shop') { PT.go('shop'); return; }
+      if (k === 'me') { PT.go('profile'); return; }
+      PT.vhs[k](); PT.screens.tv.drawCmds(); PT.screens.tv.update();
+    },
+    /* 화면을 누르면 숨바꼭질 중엔 찾기, 평소엔 관찰 */
+    screenTap: function () { if (PT.R.hide) PT.findHidden(); else PT.doCare('look'); PT.screens.tv.update(); },
+    pickChar: function (el) {
+      var S = PT.S, first = !S.character, id = el.dataset.id;
+      S.character = id; PT.screens.tv.spriteSig = null;
+      PT.say('안녕! 나는 ' + PT.charName() + PT.josa(PT.charName(), '이야', '야') + '. ' + (first ? '앞으로 잘 부탁해.' : '이제 내가 같이 지낼게.'), 6);
+      PT.go('tv');
+    },
+    dbgState: function (el) { PT.R.forceState = el.dataset.v; PT.screens.tv.spriteSig = null; PT.rerender(); },
+    invite: function (el) { PT.answerInvite(el.dataset.v === '1'); PT.screens.tv.update(); },
+    libTab: function (el) { PT.screens.library.tab = el.dataset.v; PT.rerender(true); },
+    pickTape: function (el) { PT.screens.library.sel = el.dataset.id; PT.rerender(); },
+    playTape: function (el) { var id = el.dataset.id; if (!(PT.S.vcr.tape === id && PT.S.vcr.mode !== 'stop')) PT.playTape(id, 'manual'); PT.go('tv'); },
+    buyTape: function (el) {
+      var t = PT.tapeById(el.dataset.id), pr = PT.price(t.unlock);
+      if (PT.owns(t.id) || !PT.spend(pr)) return;
+      PT.grantTape(t.id); PT.rerender();
+    },
+    editTape: function (el) { PT.screens.newtape.open(el.dataset.id); },
+    playRoutine: function (el) {
+      var v = PT.S.vcr;
+      if (v.routine && v.routine.id === el.dataset.id && v.mode !== 'stop') { PT.vhs.stop(); PT.rerender(); return; }
+      PT.playRoutine(el.dataset.id, 'routine'); PT.go('tv');
+    },
+    editRoutine: function (el) { PT.screens.routine.open(el.dataset.id); },
+    /* 자동 재생 */
+    schedEnable: function (el) { PT.S.schedule.enabled = el.dataset.v === '1'; if (PT.S.schedule.enabled) PT.backToSchedule(); PT.rerender(); },
+    schedPolicy: function (el) { PT.S.schedule.policy = el.dataset.v; PT.rerender(); },
+    schedView: function (el) { PT.screens.library.schedDay = +el.dataset.v; PT.rerender(); },
+    schedOn: function (el) { var e = entry(el.dataset.id); e.on = !e.on; PT.rerender(); },
+    schedDay: function (el) { var e = entry(el.dataset.id), dd = +el.dataset.d, i = e.days.indexOf(dd); if (i >= 0) e.days.splice(i, 1); else e.days.push(dd); PT.rerender(); },
+    schedDel: function (el) { PT.S.schedule.entries = PT.S.schedule.entries.filter(function (e) { return e.id !== el.dataset.id; }); PT.rerender(); },
+    schedAdd: function (el) { PT.S.schedule.entries.push({ id: PT.uid(), on: true, time: '21:00', target: '01', days: [+el.dataset.d], note: '' }); PT.rerender(); },
+    schedReset: function () { if (!confirm('자동 재생 일정을 기본값으로 되돌릴까요?')) return; PT.S.schedule.entries = PT.DEFAULT_SCHEDULE.map(function (e) { return Object.assign({ id: PT.uid(), on: true }, e); }); PT.rerender(); },
+    backToSchedule: function () { PT.backToSchedule(); PT.go('tv'); },
+    /* 나만의 테이프 */
+    ntAct: function (el) { var x = PT.screens.newtape.draft, i = x.acts.indexOf(el.dataset.v); if (i >= 0) { if (x.acts.length > 1) x.acts.splice(i, 1); } else x.acts.push(el.dataset.v); PT.rerender(); },
+    ntRoom: function (el) { PT.screens.newtape.draft.room = el.dataset.v; PT.rerender(); },
+    ntDur: function (el) { var x = PT.screens.newtape.draft; if (el.dataset.v === 'inf') x.inf = true; else { x.inf = false; x.dur = +el.dataset.v; } PT.rerender(); },
+    ntDays: function (el) { var x = PT.screens.newtape.draft, v = el.dataset.v.split(',').map(Number); var same = v.length === x.days.length && v.every(function (n) { return x.days.indexOf(n) >= 0; }); x.days = same ? [] : v; PT.rerender(); },
+    ntDay: function (el) { var x = PT.screens.newtape.draft, dd = +el.dataset.v, i = x.days.indexOf(dd); if (i >= 0) x.days.splice(i, 1); else x.days.push(dd); PT.rerender(); },
+    ntColor: function (el) { PT.screens.newtape.draft.color = el.dataset.v; PT.rerender(); },
+    ntOpt: function (el) { PT.screens.newtape.draft[el.dataset.k] = el.dataset.v === '1'; if (el.dataset.k === 'notify' && el.dataset.v === '1') askNotify(); PT.rerender(); },
+    ntSave: function () { saveCustom(); },
+    ntDelete: function () {
+      var x = PT.screens.newtape.draft;
+      if (!confirm('「' + x.name + '」 테이프를 버릴까요? 되돌릴 수 없어요.')) return;
+      PT.S.custom = PT.S.custom.filter(function (c) { return c.id !== x.id; });
+      PT.S.schedule.entries = PT.S.schedule.entries.filter(function (e) { return e.target !== x.id; });
+      if (PT.S.vcr.tape === x.id) PT.playTape('01', 'manual');
+      PT.screens.library.sel = '01'; PT.go('library');
+    },
+    /* 루틴 */
+    reAdd: function () { var r = PT.screens.routine.draft; r.steps.push({ tape: '01', min: 30 }); PT.rerender(); },
+    reDel: function (el) { var r = PT.screens.routine.draft; r.steps.splice(+el.dataset.i, 1); PT.rerender(); },
+    reMove: function (el) { var r = PT.screens.routine.draft, i = +el.dataset.i, j = i + (+el.dataset.v); if (j < 0 || j >= r.steps.length) return; var t = r.steps[i]; r.steps[i] = r.steps[j]; r.steps[j] = t; PT.rerender(); },
+    reSave: function () {
+      var r = PT.screens.routine.draft;
+      if (!r.steps.length) { PT.toast('테이프를 하나 이상 넣어 주세요'); return; }
+      if (!r.id) { r.id = PT.uid(); PT.S.routines.push(r); }
+      else PT.S.routines = PT.S.routines.map(function (x) { return x.id === r.id ? r : x; });
+      PT.toast('루틴 「' + r.name + '」 저장'); PT.screens.library.tab = 'routine'; PT.go('library');
+    },
+    reDelete: function () {
+      var r = PT.screens.routine.draft;
+      if (!confirm('「' + r.name + '」 루틴을 지울까요?')) return;
+      PT.S.routines = PT.S.routines.filter(function (x) { return x.id !== r.id; });
+      PT.S.schedule.entries = PT.S.schedule.entries.filter(function (e) { return e.target !== 'R:' + r.id; });
+      PT.screens.library.tab = 'routine'; PT.go('library');
+    },
+    /* 추억 */
+    memTab: function (el) { var m = PT.screens.memories; m.tab = el.dataset.v; m.edit = false; PT.rerender(true); },
+    memPick: function (el) { var m = PT.screens.memories; m.sel = el.dataset.id; m.pos = 0; m.playing = true; m.edit = false; if (m.tab !== 'list' && m.tab !== 'fav') m.tab = 'list'; PT.rerender(); },
+    memOpen: function (el) { var m = PT.screens.memories; m.tab = 'list'; m.filterTape = null; m.sel = el.dataset.id; m.pos = 0; PT.rerender(true); },
+    memRew: function () { PT.screens.memories.pos = 0; PT.rerender(); },
+    memPlay: function () { PT.screens.memories.playing = true; PT.rerender(); },
+    memPause: function () { PT.screens.memories.playing = false; PT.rerender(); },
+    memFav: function (el) { var m = memById(el.dataset.id); m.fav = !m.fav; PT.rerender(); },
+    memEdit: function () { var m = PT.screens.memories; m.edit = !m.edit; PT.rerender(); },
+    memClearFilter: function () { PT.screens.memories.filterTape = null; PT.rerender(); },
+    memMonth: function (el) {
+      var m = PT.screens.memories, k = m.month || PT.monthKey(PT.now()), y = +k.slice(0, 4), mo = +k.slice(5) - 1 + (+el.dataset.v);
+      var dd = new Date(y, mo, 1); m.month = PT.monthKey(dd.getTime()); PT.rerender();
+    },
+    memShare: function (el) { shareImage(memById(el.dataset.id)); },
+    openLetter: function (el) {
+      var l = PT.S.letters.filter(function (x) { return x.id === el.dataset.id; })[0];
+      l.read = true;
+      modal(PT.ui.win({ title: PT.esc(l.title) + '.txt - 메모장', btns: 'close', body: '<div class="wbody"><div class="notepad">' + PT.esc(PT.nm(l.body)) + '\n\n— ' + PT.esc(PT.charName()) + '</div><div class="btnrow"><button class="btn95 focus" data-act="closeModal">확인</button></div></div>' }));
+    },
+    closeModal: function () { var m = document.querySelector('.modal'); if (m) m.remove(); if (!MINI) PT.rerender(); },
+    /* 설정 */
+    lifeMode: function (el) { PT.screens.settings.mode = el.dataset.v; PT.rerender(); },
+    lifeOff: function (el) { var L = PT.S.life[PT.screens.settings.mode]; L.work = null; L.off = null; PT.rerender(); },
+    lifeOn: function (el) { var L = PT.S.life[PT.screens.settings.mode]; if (el.dataset.k === 'work' || el.dataset.k === 'off') { L.work = '09:00'; L.off = '18:00'; } else L[el.dataset.k] = el.dataset.k === 'wake' ? '08:00' : '23:00'; PT.rerender(); },
+    opt: function (el) {
+      var k = el.dataset.k, on = el.dataset.v === '1';
+      PT.S.opts[k] = on;
+      if (k === 'notify' && on) askNotify();
+      if (k === 'weather') { if (on) PT.fetchWeather(); else { PT.S.weather = null; if (PT.S.vcr.source === 'cond') PT.backToSchedule(); } }
+      if (k === 'sound' || k === 'beep') PT.audio();
+      PT.ambient();
+      PT.rerender();
+    },
+    miniTV: function () {
+      var w = window.open(location.pathname + '?mini=1#tv', 'pockettv-mini', 'width=380,height=330,menubar=no,toolbar=no,location=no,status=no');
+      if (!w) PT.toast('팝업이 막혔어요. 브라우저에서 팝업을 허용해 주세요');
+    },
+    export: function () {
+      var blob = new Blob([JSON.stringify(PT.S)], { type: 'application/json' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'pockettv-backup-' + PT.dateKey(PT.now()) + '.json'; a.click();
+    },
+    import: function () {
+      var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/json';
+      inp.onchange = function () {
+        var f = inp.files[0]; if (!f) return;
+        f.text().then(function (txt) {
+          try { var o = JSON.parse(txt); if (!o.created || !o.vcr) throw 0; PT.resetting = true; localStorage.setItem('pockettv.v1', txt); location.reload(); } catch (e) { PT.toast('포켓티비 백업 파일이 아니에요'); }
+        });
+      };
+      inp.click();
+    },
+    resetAll: function () { if (confirm('모모와의 모든 기록이 지워져요. 정말 처음부터 시작할까요?')) PT.reset(); },
+    dbg: function (el) {
+      var v = el.dataset.v, S = PT.S;
+      if (v === 'h1') PT.setOffset(PT.clockOffset + 3600000);
+      if (v === 'm10') PT.setOffset(PT.clockOffset + 600000);
+      if (v === 'd1') PT.setOffset(PT.clockOffset + PT.DAY);
+      if (v === 'd7') PT.setOffset(PT.clockOffset + 7 * PT.DAY);
+      if (v === 'reset') PT.setOffset(0);
+      if (v === 'coin') S.coins += 500;
+      if (v === 'bc') PT.startBroadcast();
+      if (v === 'invite') PT.R.invite = { kind: Math.random() < 0.5 ? 'gift' : 'play', line: '저기… 나랑 놀자! 줄 것도 있어.', until: PT.now() + 30000 };
+      if (v === 'rain') { S.opts.weather = true; S.weather = S.weather && S.weather.rain ? { rain: false, snow: false, desc: '맑음', temp: 12 } : { rain: true, snow: false, desc: '비', temp: 9 }; PT.weatherTick(); }
+      if (v === 'bug') { S.bugs.push({ id: PT.uid(), t: PT.now(), x: 16 + Math.floor(Math.random() * 280) }); }
+      if (v === 'sick') { S.sick = true; S.sickSince = PT.now(); }
+      if (v === 'bugs-age') { if (!S.bugs.length) S.bugs.push({ id: PT.uid(), t: PT.now(), x: 120 }); S.bugs[0].t = PT.now() - (PT.CARE_CFG.sickAfterMin + 1) * 60000; }
+      if (v === 'away') { S.lastSeen = PT.now() - 3 * PT.DAY; PT.catchUp(); }
+      PT.tick(0); PT.rerender();
+    },
+    /* 상점 */
+    shopCat: function (el) { PT.screens.shop.cat = el.dataset.v; PT.rerender(true); },
+    buy: function (el) {
+      var S = PT.S, cat = el.dataset.cat, it = PT.itemDef(el.dataset.id), pr = PT.price(it);
+      if (!PT.spend(pr)) return;
+      if (cat === 'furniture') { S.furniture.push(it.id); PT.say('우와, ' + it.name + '! 집이 더 좋아졌어.', 4); PT.screens.tv.room = null; }
+      else if (cat === 'outfit') { S.outfits.push(it.id); S.outfit = it.id; PT.say(it.name + ' 입어 볼게!', 4); }
+      else if (cat === 'frame') { S.frames.push(it.id); S.frame = it.id; }
+      else S.inventory[it.id] = (S.inventory[it.id] || 0) + 1;
+      PT.toast(it.name + ' 샀어요');
+      PT.rerender();
+    },
+    useFrame: function (el) { PT.S.frame = el.dataset.id; PT.rerender(); },
+    useItem: function (el) { PT.useItem(el.dataset.id); PT.go('tv'); }
+  };
+  function entry(id) { return PT.S.schedule.entries.filter(function (e) { return e.id === id; })[0]; }
+  function memById(id) { return PT.S.memories.filter(function (m) { return m.id === id; })[0]; }
+  function askNotify() { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); }
+  function modal(html) {
+    var m = document.createElement('div'); m.className = 'modal'; m.innerHTML = PT.nm(html);
+    /* 창의 × 단추도 모달을 닫게 */
+    var x = m.querySelector('.wbtns .wbtn'); if (x && x.tagName === 'SPAN') x.outerHTML = '<button class="wbtn" data-act="closeModal" aria-label="닫기">×</button>';
+    document.getElementById('device').appendChild(m);
+  }
+
+  function saveCustom() {
+    var x = PT.screens.newtape.draft, S = PT.S;
+    if (!x.name.trim()) { PT.toast('테이프 이름을 적어 주세요'); return; }
+    var isNew = !x.id;
+    var id = x.id || ('C' + (S.custom.length + 1 + Object.keys(S.flags).length % 7));
+    while (isNew && PT.tapeById(id)) id = 'C' + Math.floor(Math.random() * 90 + 10);
+    var trait = PT.ACTS[x.acts[0]] && PT.ACTS[x.acts[0]].trait;
+    var t = { id: id, custom: true, name: x.name.trim(), kind: '커스텀', mode: x.inf ? 'infinite' : 'timed', dur: x.inf ? null : Math.max(1, +x.dur || 25), room: x.room, acts: x.acts.slice(), sound: x.sound,
+      desc: '내가 만든 ' + (x.inf ? '' : x.dur + '분 ') + x.acts.map(function (a) { return PT.ACTS[a].label.split(' ').pop(); }).join('·') + ' 테이프', place: PT.PLACES[x.room], reward: x.inf ? '-' : '10코인', coins: x.inf ? 0 : 10, trait: trait,
+      link: x.inf ? '자유' : '타이머', start: x.start.trim() || null, end: x.end.trim() || null, after: x.after, notify: x.notify, record: x.record, days: x.days.slice(), autoTime: x.autoTime, unlock: { t: 'custom' },
+      label: { cls: 'l-cream', font: 'Kirang Haerang', size: 22, color: x.color, sleeve: '#1A1A2A', code: 'MY TAPE', bar: true } };
+    if (isNew) S.custom.push(t); else S.custom = S.custom.map(function (c) { return c.id === id ? t : c; });
+    /* 자동 재생 연결 */
+    S.schedule.entries = S.schedule.entries.filter(function (e) { return e.from !== id; });
+    if (x.autoTime) S.schedule.entries.push({ id: PT.uid(), on: true, time: x.autoTime, target: id, days: x.days.length ? x.days.slice() : [0, 1, 2, 3, 4, 5, 6], note: '나만의 테이프', from: id });
+    PT.toast((isNew ? '새 테이프 ' : '') + '「' + t.name + '」 선반에 꽂았어요' + (x.autoTime ? ' · ' + x.autoTime + ' 자동 재생' : ''));
+    if (isNew) PT.milestone('tape-' + id, { title: '새 테이프 「' + t.name + '」', how: '새 테이프 획득 자동 녹화', room: t.room, act: t.acts[0] });
+    PT.screens.library.sel = id; PT.screens.library.tab = 'shelf'; PT.screens.newtape.draft = null;
+    PT.go('library');
+  }
+
+  /* 입력 · 선택 변경 */
+  var CH = {
+    nt: function (el) {
+      var x = PT.screens.newtape.draft, k = el.dataset.k;
+      x[k] = k === 'dur' ? (+el.value || 25) : el.value;
+      if (k === 'dur') x.inf = false;
+      if (k === 'name') { var n = document.getElementById('nt-name'); if (n) n.textContent = el.value || '이름 없는 테이프'; return false; }
+      return k !== 'start' && k !== 'end';
+    },
+    schedTime: function (el) { entry(el.dataset.id).time = el.value; PT.S.lastAutoKey = PT.currentEntry(PT.now()) ? PT.currentEntry(PT.now()).key : ''; return true; },
+    schedTarget: function (el) { entry(el.dataset.id).target = el.value; return true; },
+    reName: function (el) { PT.screens.routine.draft.name = el.value; return false; },
+    reTape: function (el) { PT.screens.routine.draft.steps[+el.dataset.i].tape = el.value; return false; },
+    reMin: function (el) { var v = parseInt(el.value, 10); PT.screens.routine.draft.steps[+el.dataset.i].min = v > 0 ? v : null; return false; },
+    memTitle: function (el) { memById(el.dataset.id).title = el.value || '제목 없는 추억'; return false; },
+    memMemo: function (el) { memById(el.dataset.id).memo = el.value; return false; },
+    lifeTime: function (el) { PT.S.life[PT.screens.settings.mode][el.dataset.k] = el.value; PT.R.nextActAt = 0; return false; },
+    bday: function (el) { var v = el.value.trim(); if (!v || /^\d{2}-\d{2}$/.test(v)) { PT.S.opts.bday = v; if (v) PT.toast('생일을 기억할게요: ' + v); } else PT.toast('MM-DD 형식으로 적어 주세요 (예: 03-14)'); return false; }
+  };
+
+  function onClick(e) {
+    var a = e.target.closest('[data-act]'), g = e.target.closest('[data-go]');
+    var toggler = a && (a.dataset.act === 'menu' || a.dataset.act === 'start');
+    if (!toggler) closePops();
+    if (g) { e.preventDefault(); PT.beep(440); PT.go(g.dataset.go); return; }
+    if (a && A[a.dataset.act] && !a.disabled) { PT.audio && PT.S.opts.sound && PT.audio(); A[a.dataset.act](a); PT.save(); }
+  }
+  function onChange(e) {
+    var el = e.target.closest('[data-ch]');
+    if (!el || !CH[el.dataset.ch]) return;
+    var re = CH[el.dataset.ch](el);
+    PT.save();
+    if (re && e.type === 'change') PT.rerender();
+  }
+
+  /* ── 공유 이미지 (PNG) ── */
+  function shareImage(m) {
+    var c = document.createElement('canvas'), W = 360, H = 300; c.width = W * 2; c.height = H * 2;
+    var x = c.getContext('2d'); x.scale(2, 2); x.imageSmoothingEnabled = false;
+    var room = PT.ROOMS[m.room] || PT.ROOMS.home;
+    x.fillStyle = '#F25AA3'; x.fillRect(0, 0, W, H);
+    x.fillStyle = room.wall; x.fillRect(10, 10, W - 20, 200);
+    x.fillStyle = room.floor; x.fillRect(10, 140, W - 20, 70);
+    /* 캐릭터는 JSON 스프라이트를 칸 단위로 그대로 찍는다 (smoothing 끔) */
+    var px = 4, rows = PT.SPR.characters[m.char || PT.charId()].happy, pal = PT.SPR.palette;
+    var ox = Math.round(W / 2 - rows[0].length * px / 2), oy = 210 - rows.length * px;
+    rows.forEach(function (row, r) { row.split('').forEach(function (k, ci) { if (k !== '.' && pal[k]) { x.fillStyle = pal[k]; x.fillRect(ox + ci * px, oy + r * px, px, px); } }); });
+    x.fillStyle = '#1A2A6C'; x.fillRect(10, 218, W - 20, 72);
+    x.fillStyle = '#FFFFFF'; x.font = '18px DotGothic16, sans-serif'; x.fillText(m.title, 22, 246);
+    x.fillStyle = '#F5D300'; x.font = '12px DotGothic16, sans-serif'; x.fillText('POCKET TV · ' + PT.dateKey(m.t).replace(/-/g, '.') + ' · ' + m.how, 22, 270);
+    x.fillStyle = '#FF9A3C'; x.font = '14px DotGothic16, monospace'; x.fillText('▶ PLAY', 22, 32);
+    c.toBlob(function (b) {
+      var file = new File([b], 'pockettv-' + m.no + '.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: m.title }).catch(function () {});
+      else { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; a.click(); PT.toast('추억 이미지를 저장했어요'); }
+    });
+  }
+
+  /* ── 배경 소리 (Web Audio로 만든 환경음) ── */
+  var amb = null;
+  PT.ambient = function () {
+    var S = PT.S, v = S.vcr, want = S.opts.sound && v.mode === 'play' ? (PT.curTape().sound || 'none') : 'none';
+    if (amb && amb.key === want) return;
+    if (amb) { amb.stop(); amb = null; }
+    if (want === 'none') return;
+    var ctx = PT.audio(); if (!ctx) return;
+    var len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), data = buf.getChannelData(0), last = 0;
+    for (var i = 0; i < len; i++) { var w = Math.random() * 2 - 1; last = want === 'wind' || want === 'wave' || want === 'fire' ? (last + 0.02 * w) / 1.02 : w; data[i] = last * (want === 'wind' || want === 'wave' ? 3.5 : 1); }
+    var src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    var f = ctx.createBiquadFilter(), g = ctx.createGain();
+    var cfg = { rain: ['highpass', 1200, 0.05], keys: ['bandpass', 2400, 0.012], cafe: ['bandpass', 600, 0.03], fire: ['lowpass', 900, 0.12], wind: ['lowpass', 500, 0.12], wave: ['lowpass', 700, 0.14], kitchen: ['bandpass', 1500, 0.02], night: ['highpass', 4000, 0.012], birds: ['highpass', 3000, 0.006], lullaby: ['lowpass', 300, 0.04], party: ['bandpass', 800, 0.02] }[want] || ['lowpass', 800, 0.03];
+    f.type = cfg[0]; f.frequency.value = cfg[1]; g.gain.value = cfg[2];
+    src.connect(f); f.connect(g); g.connect(ctx.destination); src.start();
+    var timer = null;
+    if (want === 'birds' || want === 'lullaby' || want === 'night') {
+      timer = setInterval(function () {
+        if (Math.random() < (want === 'birds' ? 0.4 : 0.6)) {
+          var o = ctx.createOscillator(), og = ctx.createGain(), t0 = ctx.currentTime;
+          var base = want === 'birds' ? 2400 + Math.random() * 1200 : want === 'night' ? 4200 : [392, 440, 494, 523, 587][Math.floor(Math.random() * 5)];
+          o.type = want === 'lullaby' ? 'triangle' : 'sine'; o.frequency.setValueAtTime(base, t0);
+          if (want === 'birds') o.frequency.exponentialRampToValueAtTime(base * 1.4, t0 + 0.12);
+          og.gain.setValueAtTime(0.0001, t0); og.gain.exponentialRampToValueAtTime(want === 'lullaby' ? 0.05 : 0.02, t0 + 0.02); og.gain.exponentialRampToValueAtTime(0.0001, t0 + (want === 'lullaby' ? 0.8 : 0.15));
+          o.connect(og); og.connect(ctx.destination); o.start(t0); o.stop(t0 + 1);
+        }
+      }, want === 'lullaby' ? 700 : 900);
+    }
+    amb = { key: want, stop: function () { try { src.stop(); } catch (e) { /* 이미 멈춤 */ } clearInterval(timer); } };
+  };
+
+  /* ── 미니 TV ── */
+  function renderMini() {
+    app.innerHTML = '<div class="desk">' + PT.ui.win({ titleId: 'tv-wtitle', title: '', icon: '#FFE45A', cls: 'mini', label: '미니 TV',
+      body: PT.tvScreenHTML() + '<div class="statusbar"><span class="grow" id="tv-line"></span></div>' }) + '</div>' +
+      '<div style="display:none"><span id="tv-invite"></span><div id="tv-cmds"></div><div id="tv-more"></div></div>';
+    PT.screens.tv.room = null; PT.screens.tv.spriteSig = null;
+  }
+
+  /* ── 시작 ── */
+  function boot() {
+    app = document.getElementById('app');
+    /* 스프라이트 JSON을 먼저 받고 시작한다 */
+    PT.loadSprites().then(start).catch(function (e) {
+      app.innerHTML = '<p class="raised note">캐릭터 그림(data/pockettv-sprites.json)을 불러오지 못했어요. serve.py로 실행했는지 확인해 주세요</p>';
+      console.error(e);
+    });
+  }
+  function start() {
+    PT.load();
+    if (MINI) document.body.classList.add('mini');
+    PT.catchUp();
+    PT.dailyTick();
+    PT.schedTick(true);
+    PT.checkUnlocks();
+    if (PT.S.opts.weather) PT.fetchWeather();
+    PT.setAct(PT.chooseAct());
+    PT.R.nextActAt = PT.now() + 8000;
+    document.addEventListener('click', onClick);
+    document.addEventListener('change', onChange);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closePops(); if (document.querySelector('.modal')) A.closeModal(); } });
+    document.addEventListener('input', function (e) { var el = e.target.closest('[data-ch]'); if (el && el.tagName !== 'SELECT' && el.type !== 'time') onChange(e); });
+    if (MINI) { renderMini(); applyTheme(); }
+    else {
+      var h = location.hash.slice(1);
+      var first = !sessionStorage.getItem('pockettv.seen');
+      sessionStorage.setItem('pockettv.seen', '1');
+      PT.go(first && PT.S.opts.intro ? 'intro' : !PT.S.character ? 'charselect' : (PT.screens[h] ? h : 'tv'));
+    }
+    var last = Date.now(), n = 0;
+    setInterval(function () {
+      var nowR = Date.now(), dt = Math.min(120, (nowR - last) / 1000); last = nowR;
+      PT.tick(dt);
+      n++;
+      if (MINI || cur === 'tv') PT.screens.tv.update();
+      else if (cur === 'memories') PT.screens.memories.tick();
+      var c = document.getElementById('coins'); if (c) c.textContent = PT.S.coins;
+      var c2 = document.getElementById('coins2'); if (c2) c2.textContent = PT.S.coins;
+      var ck = document.getElementById('tray-clock'); if (ck) { var d = new Date(PT.now()); ck.textContent = PT.p2(d.getHours()) + ':' + PT.p2(d.getMinutes()); }
+      if (n % 5 === 0) PT.save();
+      if (n % 1800 === 0 && PT.S.opts.weather) PT.fetchWeather();
+    }, 1000);
+    /* 다른 창(미니 TV)과 상태 공유 */
+    window.addEventListener('storage', function (e) {
+      if (e.key !== 'pockettv.v1' || !e.newValue) return;
+      try { var o = JSON.parse(e.newValue); if (o.lastSeen > PT.S.lastSeen) { PT.S = o; } } catch (x) { /* 무시 */ }
+    });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') PT.save(); else { PT.load(); PT.catchUp(); } });
+    window.addEventListener('beforeunload', PT.save);
+    window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (PT.screens[h] && h !== cur) PT.go(h); });
+    PT.save();
+  }
+  document.addEventListener('DOMContentLoaded', boot);
+})();
