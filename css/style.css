@@ -519,3 +519,11 @@ html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-si
 .sb-coinrow b { font-weight: 400; font-size: 12px; line-height: 8px; }
 .coinico { width: 10px; height: 10px; flex: none; border-radius: 50%; background: #F4C430; box-shadow: inset -2px -2px #B8860B, 0 0 0 1px #000; }
 .mini .statbar { display: none; }
+/* 상태 줄을 화면 맨 위(휴대폰 상태 표시줄 아래 흐린 곳)에서 띄워 내림 */
+.statbar { margin: 18px 12px 0; box-shadow: var(--raised); }
+@supports (padding: env(safe-area-inset-top)) {
+  @media (max-width: 420px), (max-height: 860px) {
+    .device { padding-top: calc(env(safe-area-inset-top, 0px) + 10px); }
+  }
+}
+body.mini .device { padding-top: 0; }
