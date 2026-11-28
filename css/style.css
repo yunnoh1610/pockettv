@@ -425,3 +425,29 @@ body.mini .screen { flex: 1; height: auto; }
 .dicon > .ico { flex: none; }
 .dicon { overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 380px) { .dicon { font-size: 10px; letter-spacing: -0.02em; } }
+
+/* ── 메인 창은 TV 비율(화면 4:3)로 짧게, 아래는 바탕화면: 아이콘 2줄 + 팝업이 뜨는 자리 ──
+   --mainH: 화면 폭에서 계산한 메인 창 높이. 모든 탭이 같은 값을 써서 크기가 똑같음 */
+.device { --mainH: clamp(250px, calc((100cqw - 48px) * .75 + 78px), 470px); }
+.desk > .win.fill { flex: none; height: var(--mainH); }
+.desk > .win.fill.tvplayer .screen-row { min-height: 0; }
+.iconrow { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 6px; padding: 2px 4px; }
+.dicon { font-size: 12px; }
+.dicon > .ico { width: 44px; height: 44px; }
+.dicon .ico svg { width: 34px; height: 34px; }
+/* 팝업은 바탕화면 아래쪽(작업 표시줄 바로 위)에 떠서 TV를 가리지 않음 */
+#popwin { top: auto; bottom: calc(54px + env(safe-area-inset-bottom, 0px)); }
+#tv-carepop .carewin, .dlgpop { top: auto; bottom: 8px; max-height: calc(100% - 16px); }
+@media (max-height: 820px) {
+  #popwin { top: auto; }
+  #tv-carepop .carewin, .dlgpop { top: auto; }
+  .dicon > .ico { width: 40px; height: 40px; }
+  .dicon .ico svg { width: 30px; height: 30px; }
+}
+@media (max-height: 680px) {
+  #popwin { top: auto; }
+  #tv-carepop .carewin, .dlgpop { top: auto; }
+  .iconrow { row-gap: 2px; }
+  .dicon > .ico { width: 34px; height: 34px; }
+  .dicon .ico svg { width: 26px; height: 26px; }
+}

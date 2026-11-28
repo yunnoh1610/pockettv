@@ -103,7 +103,7 @@
   }
   /* 바로 가기 아이콘 (상점·성장 기록·새 테이프 같은 화면에서 공통) */
   var SHORTCUTS = function () {
-    return [{ g: 'tv', label: 'TV', go: 'tv' }, { g: 'tape', label: '테이프', go: 'library' }, { g: 'list', label: '추억', go: 'memories' }, { g: 'gear', label: '설정', go: 'settings' }, { g: 'bag', label: '상점', go: 'shop' }, { g: 'chart', label: '성장', go: 'profile' }, { g: 'face', label: '친구', go: 'charselect' }];
+    return [{ g: 'tv', label: 'TV', go: 'tv' }, { g: 'tape', label: '테이프', go: 'library' }, { g: 'list', label: '추억', go: 'memories' }, { g: 'gear', label: '설정', go: 'settings' }, { g: 'bag', label: '상점', go: 'shop' }, { g: 'chart', label: '성장', go: 'profile' }, { g: 'face', label: '친구', go: 'charselect' }, { g: 'info', label: '정보', act: 'about' }];
   };
   /* 보조 창은 위에서 내려오는 팝업 (TV의 돌보기 창과 같은 자리) */
   function dlgPop(o) {
@@ -185,7 +185,8 @@
       win({ titleId: 'tv-wtitle', title: '', icon: '#FFE45A', label: '재생 중인 영상', cls: 'fill tvplayer', menu: [['file', '파일'], ['tape', '테이프'], ['view', '보기'], ['help', '도움말']],
         body: '<div class="screen-row">' + PT.tvScreenHTML() + SB + '</div>',
         status: [{ id: 'tv-status', html: '' }, { id: 'tv-counter', w: 74, html: '' }] }) +
-      '<section class="iconrow" aria-label="비디오 컨트롤" id="tv-icons">' + vk.map(function (k) { return '<button class="dicon" data-act="' + (k[0] === 'care' ? 'careOpen' : 'vhs') + '" data-k="' + k[0] + '" aria-label="' + k[1] + '"' + (k[0] === 'care' ? ' aria-haspopup="dialog"' : '') + '><span class="ico">' + PT.DICON[k[0]] + '</span>' + k[1] + '</button>'; }).join('') + '</section>' +
+      '<section class="iconrow" aria-label="비디오 컨트롤" id="tv-icons">' + vk.map(function (k) { return '<button class="dicon" data-act="' + (k[0] === 'care' ? 'careOpen' : 'vhs') + '" data-k="' + k[0] + '" aria-label="' + k[1] + '"' + (k[0] === 'care' ? ' aria-haspopup="dialog"' : '') + '><span class="ico">' + PT.DICON[k[0]] + '</span>' + k[1] + '</button>'; }).join('') +
+      '<button class="dicon" data-go="library" aria-label="테이프 선반"><span class="ico">' + PT.DICON.tape + '</span>테이프</button></section>' +
       '<div id="tv-carepop"></div>');
   };
   /* 돌보기 팝업: 화면을 누르거나 [돌보기] 아이콘으로 열고 닫음. 상태.txt 게이지와 돌봄 버튼이 함께 있음 */
@@ -345,7 +346,8 @@
       { g: 'info', label: '등록 정보', act: 'libProps', on: lib.propsOpen && lib.tab === 'shelf' },
       { g: 'play', label: '재생', act: 'playTape', id: sel.id, dis: !PT.owns(sel.id) },
       { g: 'plus', label: '새 테이프', go: 'newtape' },
-      { g: 'bag', label: '상점', go: 'shop' }], '테이프 선반 메뉴');
+      { g: 'bag', label: '상점', go: 'shop' },
+      { g: 'tv', label: 'TV', go: 'tv' }], '테이프 선반 메뉴');
     return page('library', main + icons + (lib.tab === 'shelf' && lib.propsOpen ? lib.props(list) : ''));
   };
   lib.propsOpen = false;
@@ -522,7 +524,8 @@
       { g: 'chart', label: '연간', act: 'memTab', v: 'year', on: mem.tab === 'year' },
       { g: 'mail', label: unread ? '편지 ●' : '편지', act: 'memTab', v: 'letters', on: mem.tab === 'letters' },
       { g: 'play', label: '다시 보기', act: 'memPick', id: m ? m.id : '', dis: !m },
-      { g: 'pic', label: '이미지', act: 'memShare', id: m ? m.id : '', dis: !m }], '추억 메뉴');
+      { g: 'pic', label: '이미지', act: 'memShare', id: m ? m.id : '', dis: !m },
+      { g: 'tv', label: 'TV', go: 'tv' }], '추억 메뉴');
     return page('memories', main + icons + (m && mem.playOpen ? mem.player(m) : ''));
   };
   mem.playOpen = false;
@@ -653,7 +656,8 @@
         { g: 'face', label: '친구', act: 'setTab', v: 'friend', on: st.tab === 'friend' },
         { g: 'gear', label: '기타', act: 'setTab', v: 'etc', on: st.tab === 'etc' },
         { g: 'tv', label: '미니 TV', act: 'miniTV' },
-        { g: 'disk', label: '백업', act: 'export' }], '설정 메뉴'));
+        { g: 'disk', label: '백업', act: 'export' },
+        { g: 'tv', label: 'TV', go: 'tv' }], '설정 메뉴'));
   };
 
   /* ════════ 상점 ════════ */
