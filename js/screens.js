@@ -682,25 +682,66 @@
   };
 
   /* ════════ 상점 ════════ */
+
+  /* ── 상점 상품 그림 (12×12 픽셀, [x, y, 너비, 높이, 색]) ── */
+  var IK = '#2A2420', IW = '#FFFFFF', IR = '#E8303A', IY = '#F5C030';
+  PT.ITEM_ART = {
+    lamp: [[3, 1, 6, 1, IY], [2, 2, 8, 2, IY], [2, 4, 8, 1, '#C8902A'], [5, 5, 2, 5, IK], [3, 10, 6, 1, IK], [2, 11, 8, 1, IK]],
+    radio: [[8, 0, 1, 1, IK], [7, 1, 1, 1, IK], [6, 2, 1, 1, IK], [1, 3, 10, 7, IK], [2, 4, 8, 5, '#C8783A'], [3, 5, 3, 3, '#5A3B28'], [4, 6, 1, 1, '#8A5A3A'], [7, 5, 2, 2, '#F4EFE6'], [7, 8, 2, 1, IK], [2, 10, 1, 1, IK], [9, 10, 1, 1, IK]],
+    fishbowl: [[2, 2, 8, 1, '#DDEBFF'], [1, 3, 1, 6, '#4A7AC8'], [10, 3, 1, 6, '#4A7AC8'], [2, 3, 8, 7, '#7FB4F2'], [2, 3, 8, 1, '#A6CAF0'], [2, 10, 8, 1, '#4A7AC8'], [4, 6, 3, 2, '#E8862A'], [3, 5, 1, 1, '#E8862A'], [3, 8, 1, 1, '#E8862A'], [6, 6, 1, 1, IK], [8, 4, 1, 1, IW], [7, 2, 1, 1, IW]],
+    rug: [[1, 3, 10, 2, '#E8B04B'], [1, 5, 10, 2, '#D6338A'], [1, 7, 10, 2, '#E8B04B'], [1, 9, 1, 1, '#C8902A'], [3, 9, 1, 1, '#C8902A'], [5, 9, 1, 1, '#C8902A'], [7, 9, 1, 1, '#C8902A'], [9, 9, 1, 1, '#C8902A']],
+    poster: [[2, 1, 8, 10, '#F4EFE6'], [3, 2, 6, 8, '#1A2A6C'], [5, 4, 2, 2, '#F5D300'], [4, 7, 1, 1, '#F5D300'], [7, 8, 1, 1, '#F5D300'], [7, 3, 1, 1, IW]],
+    clock: [[2, 1, 8, 1, '#5A3B28'], [1, 2, 10, 1, '#5A3B28'], [2, 3, 8, 7, '#6E4A32'], [4, 4, 4, 4, '#F4EFE6'], [6, 5, 1, 2, IK], [5, 6, 1, 1, IK], [6, 10, 1, 1, '#E8B04B'], [5, 11, 2, 1, '#E8B04B']],
+    strawberry: [[4, 1, 4, 1, '#2EA84A'], [5, 2, 2, 1, '#2EA84A'], [3, 3, 6, 4, IR], [4, 7, 4, 2, IR], [5, 9, 2, 1, IR], [4, 4, 1, 1, '#FFE45A'], [7, 5, 1, 1, '#FFE45A'], [5, 6, 1, 1, '#FFE45A'], [6, 8, 1, 1, '#FFE45A']],
+    pudding: [[5, 1, 2, 1, IR], [4, 2, 4, 2, '#8A4A1A'], [3, 4, 6, 1, '#8A4A1A'], [3, 5, 6, 5, IY], [4, 6, 1, 2, '#FFE89A'], [1, 10, 10, 1, '#DDE4FF']],
+    cocoa: [[4, 0, 1, 2, '#DDE4FF'], [6, 1, 1, 2, '#DDE4FF'], [2, 3, 7, 1, '#6A3418'], [2, 4, 7, 6, '#F4EFE6'], [9, 5, 2, 1, '#F4EFE6'], [10, 6, 1, 2, '#F4EFE6'], [9, 8, 2, 1, '#F4EFE6'], [4, 6, 1, 1, '#E83A7A'], [6, 6, 1, 1, '#E83A7A'], [4, 7, 3, 1, '#E83A7A'], [5, 8, 1, 1, '#E83A7A']],
+    ballToy: [[4, 2, 4, 1, IR], [3, 3, 6, 6, IR], [2, 4, 8, 4, IR], [4, 9, 4, 1, IR], [2, 5, 8, 2, IW], [4, 3, 1, 1, '#FFB8B8']],
+    blocks: [[1, 6, 4, 4, '#3D6FD8'], [2, 7, 2, 2, '#7FA8F0'], [6, 6, 4, 4, IY], [7, 7, 2, 2, '#FFE89A'], [3, 2, 4, 4, IR], [4, 3, 2, 2, '#FF8A8A']],
+    plush: [[2, 1, 2, 2, '#A65A3C'], [8, 1, 2, 2, '#A65A3C'], [3, 2, 6, 5, '#C8783A'], [4, 4, 1, 1, IK], [7, 4, 1, 1, IK], [5, 5, 2, 1, '#F7EED6'], [3, 7, 6, 4, '#C8783A'], [5, 8, 2, 2, '#F7EED6'], [2, 8, 1, 2, '#A65A3C'], [9, 8, 1, 2, '#A65A3C']],
+    pancake: [[5, 3, 2, 1, '#FFE45A'], [2, 4, 8, 2, '#E8B04B'], [3, 5, 5, 1, '#8A4A1A'], [2, 6, 8, 2, '#D69A3A'], [2, 8, 8, 1, '#E8B04B'], [1, 10, 10, 1, '#DDE4FF']],
+    soup: [[5, 1, 1, 2, '#DDE4FF'], [7, 2, 1, 2, '#DDE4FF'], [2, 5, 8, 1, '#F5A030'], [2, 6, 8, 3, '#F4EFE6'], [3, 9, 6, 1, '#F4EFE6'], [4, 10, 4, 1, '#C4C4D0']],
+    onigiri: [[5, 2, 2, 1, IW], [4, 3, 4, 1, IW], [3, 4, 6, 2, IW], [2, 6, 8, 3, IW], [4, 7, 4, 2, '#2A3A2A'], [1, 9, 10, 1, '#C4C4D0']],
+    tart: [[5, 3, 2, 1, IR], [3, 4, 2, 1, IR], [7, 4, 2, 1, IR], [3, 5, 6, 1, '#F7A3C8'], [2, 6, 8, 3, '#D69A3A'], [3, 9, 6, 1, '#B8782A']]
+  };
+  function artSVG(rects, px) { px = px || 3; return '<svg width="' + 12 * px + '" height="' + 12 * px + '" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">' + rects.map(function (r) { return '<rect x="' + r[0] + '" y="' + r[1] + '" width="' + r[2] + '" height="' + r[3] + '" fill="' + r[4] + '"/>'; }).join('') + '</svg>'; }
+  /* 상품 그림: 테이프는 라벨 색 카세트, 의상은 지금 친구가 입은 모습, 창 색은 작은 창 */
+  PT.itemIcon = function (cat, it) {
+    var inner;
+    if (cat === 'tape') {
+      var c = (it.label || {}).color || '#F25AA3';
+      inner = artSVG([[1, 3, 10, 7, '#1A1A2A'], [2, 4, 8, 1, c], [2, 5, 8, 2, '#F7EED6'], [3, 8, 2, 1, '#CFCFDA'], [7, 8, 2, 1, '#CFCFDA'], [5, 8, 2, 1, '#6A3418']]);
+    } else if (cat === 'outfit') {
+      inner = PT.charSprite({ state: 'happy', scale: 2, outfit: it.id, label: false });
+    } else if (cat === 'frame') {
+      inner = artSVG([[0, 2, 12, 9, '#C0C0C0'], [1, 3, 6, 2, it.colors[0]], [7, 3, 4, 2, it.colors[1]], [9, 3, 1, 1, '#FFFFFF'], [1, 6, 10, 4, '#FFFFFF'], [2, 7, 5, 1, '#C4C4D0'], [2, 8, 3, 1, '#C4C4D0']]);
+    } else if (it.id === 'cookie') {
+      inner = PT.itemSprite('cookie', 3);
+    } else if (PT.ITEM_ART[it.id]) {
+      inner = artSVG(PT.ITEM_ART[it.id]);
+    } else {
+      inner = '';
+    }
+    return '<span class="shopicon' + (cat === 'outfit' ? ' wide' : '') + '" aria-hidden="true">' + inner + '</span>';
+  };
   var shop = PT.screens.shop = { cat: 'tape' };
   shop.render = function () {
     var S = PT.S, cat = shop.cat, items, body = '';
-    function row(name, desc, btn, act, id, dis) {
-      return '<div class="row98" style="min-height:40px;border-bottom:1px solid #E0E0E0"><span class="stack grow"><span>' + esc(name) + '</span><span class="small muted">' + esc(desc) + '</span></span><button class="btn95 num" style="min-width:72px"' + (dis || !act ? ' disabled' : ' data-act="' + act + '" data-id="' + id + '" data-cat="' + cat + '"') + '>' + btn + '</button></div>';
+    function row(name, desc, btn, act, id, dis, icon) {
+      return '<div class="row98 shoprow">' + (icon || '') + '<span class="stack grow"><span>' + esc(name) + '</span><span class="small muted">' + esc(desc) + '</span></span><button class="btn95 num" style="min-width:72px"' + (dis || !act ? ' disabled' : ' data-act="' + act + '" data-id="' + id + '" data-cat="' + cat + '"') + '>' + btn + '</button></div>';
     }
     if (cat === 'tape') {
-      body = PT.TAPES.filter(function (t) { return t.unlock.t === 'coin'; }).map(function (t) { var own = PT.owns(t.id); return row(t.name, t.desc, own ? '보유' : PT.price(t.unlock) + '코인', own ? '' : 'buyTape', t.id, own); }).join('') +
+      body = PT.TAPES.filter(function (t) { return t.unlock.t === 'coin'; }).map(function (t) { var own = PT.owns(t.id); return row(t.name, t.desc, own ? '보유' : PT.price(t.unlock) + '코인', own ? '' : 'buyTape', t.id, own, PT.itemIcon('tape', t)); }).join('') +
         '<p class="para small muted" style="padding:6px 4px">그 밖의 테이프는 친밀도, 활동, 계절, 기념일로 얻어요.</p>';
     } else if (cat === 'bag') {
       var keys = Object.keys(S.inventory).filter(function (k) { return S.inventory[k] > 0; });
-      body = keys.length ? keys.map(function (k) { var it = PT.itemDef(k); return it ? row(it.name + ' ×' + S.inventory[k], it.desc || '요리 교실에서 받은 음식', it.cat === 'food' ? '먹이기' : '선물하기', 'useItem', k) : ''; }).join('') : '<p class="para small" style="padding:6px 4px">가방이 비었어요. 음식이나 장난감을 사 보세요.</p>';
+      body = keys.length ? keys.map(function (k) { var it = PT.itemDef(k); return it ? row(it.name + ' ×' + S.inventory[k], it.desc || '요리 교실에서 받은 음식', it.cat === 'food' ? '먹이기' : '선물하기', 'useItem', k, false, PT.itemIcon(it.cat, it)) : ''; }).join('') : '<p class="para small" style="padding:6px 4px">가방이 비었어요. 음식이나 장난감을 사 보세요.</p>';
     } else {
       body = PT.SHOP[cat].map(function (it) {
         var own = cat === 'furniture' ? S.furniture.indexOf(it.id) >= 0 : cat === 'outfit' ? S.outfits.indexOf(it.id) >= 0 : cat === 'frame' ? S.frames.indexOf(it.id) >= 0 : false;
         var pr = PT.price(it), sale = pr !== it.price;
         var lbl = cat === 'frame' && own ? (S.frame === it.id ? '사용 중' : '쓰기') : own ? (cat === 'furniture' ? '배치됨' : '보유') : pr + '코인';
         var act = cat === 'frame' && own ? (S.frame === it.id ? '' : 'useFrame') : own ? '' : 'buy';
-        return row(it.name, (sale && !own ? '오늘 30% 할인 · ' : '') + (it.desc || '') + (cat === 'food' || cat === 'toy' ? (S.inventory[it.id] ? ' · 가방에 ' + S.inventory[it.id] + '개' : '') : ''), lbl, act, it.id, !act);
+        return row(it.name, (sale && !own ? '오늘 30% 할인 · ' : '') + (it.desc || '') + (cat === 'food' || cat === 'toy' ? (S.inventory[it.id] ? ' · 가방에 ' + S.inventory[it.id] + '개' : '') : ''), lbl, act, it.id, !act, PT.itemIcon(cat, it));
       }).join('');
     }
     return page('', win({ title: '모모 상점', icon: '#E83A7A', close: 'tv', cls: 'fill', body: '<div class="dlg">' +

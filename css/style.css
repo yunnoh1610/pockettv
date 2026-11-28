@@ -465,3 +465,10 @@ body.mini .screen { flex: 1; height: auto; }
 .pickrow .pmotif { font-size: 10px; color: var(--ink2); font-weight: 400; white-space: nowrap; }
 .cs-desc { font-size: 11px; line-height: 1.4; padding: 4px 6px; }
 @media (max-height: 680px) { .pickrow .pickart svg { width: 40px; height: auto; } .cs-body > p.muted { display: none; } }
+
+/* 상점: 상품 그림 칸 (메이플스토리 상점처럼 그림 + 이름 + 가격) */
+.shoprow { min-height: 52px; border-bottom: 1px solid #E0E0E0; gap: 8px; padding: 4px; }
+.shopicon { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; background: #ffe6f2; box-shadow: var(--sunken); overflow: hidden; }
+.shopicon svg { image-rendering: pixelated; }
+.shopicon.wide svg { width: 40px; height: auto; }
+.row98.sel .shopicon { background: #FFF; }
