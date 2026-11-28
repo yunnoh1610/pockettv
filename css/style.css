@@ -413,7 +413,8 @@ body.mini .screen { flex: 1; height: auto; }
 
 /* ── 모든 탭이 TV와 같은 배치: 메인 창(남은 높이) + 아이콘 줄, 보조 창은 위에서 내려오는 팝업 ── */
 .dlgslot { position: static; }
-.dlgpop { position: absolute; left: 10px; right: 10px; top: 62px; z-index: 30; max-height: calc(100% - 140px); overflow-y: auto; animation: dropIn .16s steps(3); }
+.dlgpop { position: absolute; left: 10px; right: 10px; top: 62px; z-index: 30; max-height: calc(100% - 140px); overflow-y: auto; }
+.dlgpop.opening { animation: dropIn .16s steps(3); }
 .dlgpop .memscreen { height: clamp(140px, 26dvh, 200px); }
 .wizard .wizard-main { flex: 1 1 auto; min-height: 0; display: flex; gap: 10px; align-items: center; padding: 10px 6px 12px; overflow-y: auto; }
 .wizard .wizard-main .wizard-art { align-self: center; }
@@ -472,3 +473,12 @@ body.mini .screen { flex: 1; height: auto; }
 .shopicon svg { image-rendering: pixelated; }
 .shopicon.wide svg { width: 40px; height: auto; }
 .row98.sel .shopicon { background: #FFF; }
+
+/* 말풍선 꼬리는 캐릭터 머리 쪽을 가리킴 */
+.bubble::after { left: var(--tail, 50%); }
+.propslot { position: absolute; left: 56px; bottom: 0; width: 64px; height: 64px; pointer-events: none; }
+/* 상점 미리보기 */
+.pvbtn { border: 0; background: none; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none; }
+.pvbtn .pvtag { font-size: 9px; color: var(--navy); text-decoration: underline; }
+.pvbtn:focus-visible { outline: 1px dotted #000; }
+.pvscreen { height: clamp(130px, 24dvh, 190px); flex: none; }

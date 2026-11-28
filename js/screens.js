@@ -107,10 +107,11 @@
   };
   /* 보조 창은 위에서 내려오는 팝업 (TV의 돌보기 창과 같은 자리) */
   function dlgPop(o) {
-    return '<div class="dlgslot">' + win(Object.assign({}, o, { cls: 'popwin dlgpop', btns: o.btns || 'close' }))
+    var anim = PT.ui.animNext; PT.ui.animNext = false;
+    return '<div class="dlgslot">' + win(Object.assign({}, o, { cls: 'popwin dlgpop' + (anim ? ' opening' : ''), btns: o.btns || 'close' }))
       .replace(/<span class="wbtn" aria-hidden="true">×<\/span>/, '<button class="wbtn" data-act="' + o.closeAct + '" aria-label="닫기">×</button>') + '</div>';
   }
-  PT.ui = { win: win, page: page, taskbar: taskbar, heart: HEART('#E83A7A'), warn: WARN, info: INFO };
+  PT.ui = { win: win, page: page, taskbar: taskbar, heart: HEART('#E83A7A'), warn: WARN, info: INFO, animNext: false };
 
   /* 드롭다운 메뉴 · 시작 메뉴 항목: [라벨, 동작, 값, 체크 여부, 비활성] */
   PT.MENUS = {
@@ -203,7 +204,52 @@
     tv.cmdSig = null;
     tv.drawCmds(); tv.update();
   };
-  tv.mount = function () { tv.spriteSig = tv.propSig = tv.bugSig = tv.cmdSig = null; tv.bubbleText = null; tv.drawCare(); tv.drawCmds(); tv.update(true); };
+  /* ── 말풍선 ──
+     사건 대사(일어났다, 돌봄 대답, 놀자, 숨바꼭질)는 바로 바꿔 보여 주고,
+     혼잣말은 행동이 바뀔 때 한 번만 (사건 대사가 끝난 뒤 옛 혼잣말이 갑자기 다시 뜨지 않게).
+     한 번 뜬 말풍선은 최소 2.5초는 그대로 둠. 특별 방송 멘트는 캐릭터 말이 아니라 제외. */
+  tv.bubble = function () {
+    var bub = document.getElementById('tv-bubble');
+    if (!bub) return;
+    var R = PT.R, now = PT.now(), care = R.care, ev = null, evKey = '';
+    if (R.hide) { ev = '숨었어~ 화면을 눌러서 찾아봐!'; evKey = 'hide'; }
+    else if (R.invite) { ev = R.invite.line; evKey = 'inv' + R.invite.until; }
+    else if (R.line && now < R.lineUntil) { ev = R.line; evKey = 'line' + R.lineUntil; }
+    else if (care) { ev = care.line; evKey = 'care' + care.until; }
+    if (ev) {
+      if (evKey !== tv.bKey) {
+        tv.bKey = evKey; bub.textContent = PT.nm(ev); tv.bEvent = true;
+        tv.bUntil = R.line && now < R.lineUntil && evKey.indexOf('line') === 0 ? Math.max(now + 3500, R.lineUntil) : now + 3500;
+        tv.bMin = now + 2500;
+      }
+    } else {
+      var aKey = 'amb' + PT.S.life2.since + (PT.isRadio() ? 'r' : '');
+      if (aKey !== tv.aKey && now >= (tv.bMin || 0)) {
+        tv.aKey = aKey;
+        if (!(tv.bEvent && now < tv.bUntil)) { tv.bKey = aKey; bub.textContent = PT.nm(PT.ambientLine()); tv.bEvent = false; tv.bUntil = now + 6000; tv.bMin = now + 2500; }
+      }
+    }
+    var show = (now < (tv.bUntil || 0) || !!R.invite) && (tv.bEvent || !R.moving);
+    bub.classList.toggle('show', show);
+    bub.classList.toggle('event', !!tv.bEvent);
+    tv.bShow = show;
+    if (show && !tv.bRaf) tv.bRaf = requestAnimationFrame(tv.bubbleFollow);
+  };
+  /* 캐릭터가 걸어가거나 침대로 올라가는 동안에도 머리 위에 붙어 있게: 화면에 그려진 실제 위치를 따라감 */
+  tv.bubbleFollow = function () {
+    tv.bRaf = 0;
+    var bub = document.getElementById('tv-bubble'), mo = document.getElementById('tv-momo');
+    if (!bub || !mo || !tv.bShow) return;
+    var bw = bub.offsetWidth || 180, bh = bub.offsetHeight || 24;
+    var cx = PT.R.hide ? 172 : mo.offsetLeft + 39, top = PT.R.hide ? 60 : mo.offsetTop - bh - 10;
+    bub.style.left = Math.max(4, Math.min(344 - bw - 4, cx - bw / 2)) + 'px';
+    bub.style.top = Math.max(4, top) + 'px';
+    bub.style.bottom = 'auto';
+    var tail = Math.max(10, Math.min(bw - 10, cx - parseFloat(bub.style.left)));
+    bub.style.setProperty('--tail', tail + 'px');
+    tv.bRaf = requestAnimationFrame(tv.bubbleFollow);
+  };
+  tv.mount = function () { tv.spriteSig = tv.propSig = tv.bugSig = tv.cmdSig = null; tv.bKey = tv.aKey = null; tv.bUntil = 0; tv.drawCare(); tv.drawCmds(); tv.update(true); };
   tv.drawCmds = function () {
     var S = PT.S, v = S.vcr, el = document.getElementById('tv-cmds');
     document.querySelectorAll('#tv-icons .dicon').forEach(function (b) {
@@ -299,27 +345,7 @@
     if ($('tv-line')) $('tv-line').textContent = PT.nm(PT.currentLine());
     if ($('tv-invite')) $('tv-invite').style.display = R.invite ? 'flex' : 'none';
     /* 평소 혼잣말은 캐릭터 머리 위 말풍선으로 잠깐 */
-    var bub = $('tv-bubble');
-    if (bub) {
-      var now = PT.now(), event = (R.line && now < R.lineUntil) || care || R.invite || R.hide;
-      var txt = PT.nm(PT.currentLine());
-      /* 같은 말을 다시 해도 새 대사로 보이게: 대사 시각까지 포함해 비교 */
-      var key = txt + '|' + (R.line && now < R.lineUntil ? R.lineUntil : '') + '|' + (care ? care.until : '');
-      if (key !== tv.bubbleText) {
-        tv.bubbleText = key; bub.textContent = txt;
-        tv.bubbleUntil = now + (R.line && now < R.lineUntil ? Math.max(3500, R.lineUntil - now) : event ? 3500 : 6000);
-        tv.bubbleEvent = !!event;
-      }
-      /* 사건 대사는 걸어가는 중에도 보이고, 혼잣말은 멈춰 있을 때만 */
-      var showB = (now < (tv.bubbleUntil || 0) || R.invite) && (tv.bubbleEvent || !R.moving);
-      bub.classList.toggle('show', !!showB);
-      bub.classList.toggle('event', !!tv.bubbleEvent);
-      if (showB) {
-        var bw = bub.offsetWidth || 180, cx = R.hide ? 172 : R.x + 39; /* 숨바꼭질 중엔 숨은 자리를 들키지 않게 가운데 */
-        bub.style.left = Math.max(4, Math.min(344 - bw - 4, cx - bw / 2)) + 'px';
-        bub.style.bottom = (R.hide ? 120 : Math.min(150, R.b + 92)) + 'px';
-      }
-    }
+    tv.bubble();
     /* 상태.txt */
     var st = S.stats;
     if ($('tv-gauges')) $('tv-gauges').innerHTML = [['포만감', st.full], ['행복', st.happy], ['에너지', st.energy]].map(function (x) {
@@ -493,11 +519,16 @@
 
   /* ════════ 추억 ════════ */
   var mem = PT.screens.memories = { tab: 'list', sel: null, pos: 0, playing: true, month: null, filterTape: null, edit: false };
+  function memX(m, f) {
+    var a = PT.ACTS[m.act] || {}, room = PT.ROOMS[m.room] || PT.ROOMS.home, spot = (a.spot && room.spots[a.spot]) || { x: 140, b: 30 };
+    var x0 = Math.max(10, spot.x - 80);
+    return Math.round(x0 + (spot.x - x0) * Math.min(1, f * 1.6));
+  }
   function memScene(m, f) {
     var a = PT.ACTS[m.act] || {}, room = PT.ROOMS[m.room] || PT.ROOMS.home, spot = (a.spot && room.spots[a.spot]) || { x: 140, b: 30 };
-    var x0 = Math.max(10, spot.x - 80), x = Math.round(x0 + (spot.x - x0) * Math.min(1, f * 1.6));
+    var x = memX(m, f);
     return '<div class="stage"><div style="position:absolute;inset:0;filter:sepia(.2) saturate(1.1)">' + PT.roomHTML(m.room) + '</div>' +
-      '<div class="momo" style="left:' + x + 'px;bottom:' + spot.b + 'px;transition:left 1s steps(4)"><div style="position:relative;animation:' + (mem.playing ? (a.anim === 'hop' ? 'hop .45s ease-in-out infinite' : 'bob 1s steps(2) infinite') : 'none') + '"><div style="transform:' + (m.act === 'handstand' ? 'rotate(180deg)' : 'none') + '">' + PT.charSprite({ id: m.char, state: a.prop === 'sleep' ? 'sleep' : m.state && m.state !== 'sick' && m.state !== 'dirty' ? m.state : 'happy', scale: 3, outfit: m.outfit, label: false }) + '</div>' + (f > 0.6 && a.prop !== 'sleep' ? '<div id="tv-prop">' + PT.propHTML(a.prop) + '</div>' : '') + '</div></div></div>';
+      '<div class="momo" id="mem-momo" style="left:' + x + 'px;bottom:' + spot.b + 'px;transition:left 1s steps(4)"><div style="position:relative;animation:' + (mem.playing ? (a.anim === 'hop' ? 'hop .45s ease-in-out infinite' : 'bob 1s steps(2) infinite') : 'none') + '"><div style="transform:' + (m.act === 'handstand' ? 'rotate(180deg)' : 'none') + '">' + PT.charSprite({ id: m.char, state: a.prop === 'sleep' ? 'sleep' : m.state && m.state !== 'sick' && m.state !== 'dirty' ? m.state : 'happy', scale: 3, outfit: m.outfit, label: false }) + '</div>' + (a.prop !== 'sleep' ? '<div class="propslot" id="mem-prop" style="visibility:' + (f > 0.6 ? 'visible' : 'hidden') + '">' + PT.propHTML(a.prop) + '</div>' : '') + '</div></div></div>';
   }
   mem.list = function () {
     var S = PT.S, list = S.memories;
@@ -549,7 +580,7 @@
       '<div class="screen memscreen" id="mem-screen">' + memScene(m, f) +
       '<div class="osd" style="position:absolute;left:8px;top:6px;font-size:13px">' + (mem.playing ? '▶ PLAY' : '❚❚ PAUSE') + '</div><div class="stamp" style="position:absolute;right:8px;bottom:4px;font-size:15px">' + stamp + '</div></div>' +
       '<div class="transport"><button class="btn95" data-act="memRew" aria-label="처음으로 되감기">◀◀</button><button class="btn95' + (mem.playing ? ' down' : '') + '" data-act="memPlay" aria-label="재생">▶</button><button class="btn95' + (!mem.playing ? ' down' : '') + '" data-act="memPause" aria-label="일시정지">❚❚</button>' +
-      '<div class="slider" aria-hidden="true"><div class="track"></div><div class="thumb" style="left:' + Math.round(f * 100) + '%"></div></div><span class="timebox num">0:' + PT.p2(mem.pos) + ' / 0:' + len + '</span></div>' +
+      '<div class="slider" aria-hidden="true"><div class="track"></div><div class="thumb" id="mem-thumb" style="left:' + Math.round(f * 100) + '%"></div></div><span class="timebox num" id="mem-time">0:' + PT.p2(mem.pos) + ' / 0:' + len + '</span></div>' +
       (mem.edit ? '<div class="wbody" style="padding:6px 2px"><div class="frow"><label for="mt">제목:</label><input id="mt" class="field" maxlength="20" value="' + esc(m.title) + '" data-ch="memTitle" data-id="' + m.id + '"></div><label class="small muted" for="mm">메모 · 그날의 기분이나 일상</label><textarea id="mm" class="input" maxlength="200" data-ch="memMemo" data-id="' + m.id + '">' + esc(m.memo) + '</textarea><div class="btnrow"><button class="btn95 focus" data-act="memEdit">확인</button></div></div>'
         : (m.memo ? '<p class="para pre small" style="padding:6px 4px 0">' + esc(m.memo) + '</p>' : '') +
           '<div class="btnrow" style="padding:6px 2px 2px"><button class="btn95' + (m.fav ? ' down' : '') + '" data-act="memFav" data-id="' + m.id + '" aria-pressed="' + m.fav + '">' + (m.fav ? X.star : X.starO) + ' 즐겨찾기</button><button class="btn95" data-act="memEdit">제목·메모...</button><button class="btn95" data-act="memShare" data-id="' + m.id + '">이미지로 저장</button></div>'),
@@ -602,7 +633,13 @@
   mem.tick = function () {
     if (!mem.playOpen || !mem.playing || (mem.tab !== 'list' && mem.tab !== 'fav') || mem.edit || document.querySelector('.pop')) return;
     mem.pos = mem.pos >= 12 ? 0 : mem.pos + 1;
-    if (document.getElementById('mem-screen')) PT.rerender();
+    var m = mem.list().filter(function (x) { return x.id === mem.sel; })[0], f = mem.pos / 12;
+    var mo = document.getElementById('mem-momo');
+    if (!m || !mo) return;
+    mo.style.left = memX(m, f) + 'px';
+    var pr = document.getElementById('mem-prop'); if (pr) pr.style.visibility = f > 0.6 ? 'visible' : 'hidden';
+    var th = document.getElementById('mem-thumb'); if (th) th.style.left = Math.round(f * 100) + '%';
+    var tm = document.getElementById('mem-time'); if (tm) tm.textContent = '0:' + PT.p2(mem.pos) + ' / 0:12';
   };
 
   /* ════════ 친구 고르기 ════════ */
@@ -723,14 +760,45 @@
     }
     return '<span class="shopicon' + (cat === 'outfit' ? ' wide' : '') + '" aria-hidden="true">' + inner + '</span>';
   };
-  var shop = PT.screens.shop = { cat: 'tape' };
+  var shop = PT.screens.shop = { cat: 'tape', preview: null };
+  /* 미리보기: 테이프는 그 테이프의 방에서 친구가 첫 행동을 하는 모습, 가구는 집에 놓은 모습, 의상은 입은 모습 */
+  shop.previewWin = function () {
+    var S = PT.S, p = shop.preview, room, act, outfit = S.outfit, name, desc, buy = '', extraFurn = null;
+    if (p.cat === 'tape') {
+      var t = PT.tapeById(p.id); if (!t) return '';
+      room = t.room || (t.scenes && t.scenes[0].room) || 'home'; act = (t.acts && t.acts[0]) || (t.scenes && t.scenes[0].act) || 'window';
+      if (t.outfit) outfit = t.outfit;
+      name = t.name; desc = t.desc + ' · ' + PT.MODE_NAMES[t.mode] + (t.dur && t.mode === 'timed' ? ' ' + t.dur + '분' : '');
+      buy = PT.owns(t.id) ? '<button class="btn95" disabled>보유</button>' : '<button class="btn95 focus" data-act="buyTape" data-id="' + t.id + '">' + PT.price(t.unlock) + '코인에 사기</button>';
+    } else {
+      var it = PT.itemDef(p.id); if (!it) return '';
+      name = it.name; desc = it.desc || '';
+      room = 'home';
+      if (p.cat === 'furniture') { act = it.act || 'window'; extraFurn = it.id; }
+      else { act = 'window'; outfit = it.id; }
+      var own = p.cat === 'furniture' ? S.furniture.indexOf(it.id) >= 0 : S.outfits.indexOf(it.id) >= 0;
+      buy = own ? '<button class="btn95" disabled>' + (p.cat === 'furniture' ? '배치됨' : '보유') + '</button>' : '<button class="btn95 focus" data-act="buy" data-id="' + it.id + '" data-cat="' + p.cat + '">' + PT.price(it) + '코인에 사기</button>';
+    }
+    var a = PT.ACTS[act] || {}, R0 = PT.ROOMS[room] || PT.ROOMS.home, spot = (a.spot && R0.spots[a.spot]) || { x: 140, b: 30 };
+    /* 가구 미리보기는 잠깐 그 가구를 놓은 집을 그림 */
+    var saved = S.furniture;
+    if (extraFurn && saved.indexOf(extraFurn) < 0) S.furniture = saved.concat([extraFurn]);
+    var roomHTML = PT.roomHTML(room);
+    S.furniture = saved;
+    var scene = '<div class="screen pvscreen" data-fit><div class="stage"><div style="position:absolute;inset:0">' + roomHTML + '</div>' +
+      '<div class="momo" style="left:' + spot.x + 'px;bottom:' + spot.b + 'px"><div style="position:relative;animation:bob 1s steps(2) infinite">' + PT.charSprite({ state: a.prop === 'sleep' ? 'sleep' : 'happy', scale: 3, outfit: outfit, label: false }) +
+      (a.prop && a.prop !== 'sleep' ? '<div class="propslot">' + PT.propHTML(a.prop) + '</div>' : '') + '</div></div></div>' +
+      '<div class="osd" style="position:absolute;left:8px;top:6px;font-size:12px">PREVIEW ▶</div><div class="osd" style="position:absolute;left:8px;bottom:4px;font-size:11px">' + esc(a.label || '') + '</div></div>';
+    return dlgPop({ title: '미리보기 - ' + esc(name), icon: '#E83A7A', closeAct: 'shopPreviewClose', body: scene +
+      '<div class="wbody" style="padding:6px 4px 4px;gap:6px"><p class="para small">' + esc(desc) + '</p><div class="btnrow">' + buy + '<button class="btn95" data-act="shopPreviewClose">닫기</button></div></div>' });
+  };
   shop.render = function () {
     var S = PT.S, cat = shop.cat, items, body = '';
-    function row(name, desc, btn, act, id, dis, icon) {
-      return '<div class="row98 shoprow">' + (icon || '') + '<span class="stack grow"><span>' + esc(name) + '</span><span class="small muted">' + esc(desc) + '</span></span><button class="btn95 num" style="min-width:72px"' + (dis || !act ? ' disabled' : ' data-act="' + act + '" data-id="' + id + '" data-cat="' + cat + '"') + '>' + btn + '</button></div>';
+    function row(name, desc, btn, act, id, dis, icon, pv) {
+      return '<div class="row98 shoprow">' + (pv ? '<button class="pvbtn" data-act="shopPreview" data-id="' + id + '" data-cat="' + cat + '" aria-label="' + esc(name) + ' 미리보기">' + (icon || '') + '<span class="pvtag">미리보기</span></button>' : (icon || '')) + '<span class="stack grow"><span>' + esc(name) + '</span><span class="small muted">' + esc(desc) + '</span></span><button class="btn95 num" style="min-width:72px"' + (dis || !act ? ' disabled' : ' data-act="' + act + '" data-id="' + id + '" data-cat="' + cat + '"') + '>' + btn + '</button></div>';
     }
     if (cat === 'tape') {
-      body = PT.TAPES.filter(function (t) { return t.unlock.t === 'coin'; }).map(function (t) { var own = PT.owns(t.id); return row(t.name, t.desc, own ? '보유' : PT.price(t.unlock) + '코인', own ? '' : 'buyTape', t.id, own, PT.itemIcon('tape', t)); }).join('') +
+      body = PT.TAPES.filter(function (t) { return t.unlock.t === 'coin'; }).map(function (t) { var own = PT.owns(t.id); return row(t.name, t.desc, own ? '보유' : PT.price(t.unlock) + '코인', own ? '' : 'buyTape', t.id, own, PT.itemIcon('tape', t), true); }).join('') +
         '<p class="para small muted" style="padding:6px 4px">그 밖의 테이프는 친밀도, 활동, 계절, 기념일로 얻어요.</p>';
     } else if (cat === 'bag') {
       var keys = Object.keys(S.inventory).filter(function (k) { return S.inventory[k] > 0; });
@@ -741,13 +809,13 @@
         var pr = PT.price(it), sale = pr !== it.price;
         var lbl = cat === 'frame' && own ? (S.frame === it.id ? '사용 중' : '쓰기') : own ? (cat === 'furniture' ? '배치됨' : '보유') : pr + '코인';
         var act = cat === 'frame' && own ? (S.frame === it.id ? '' : 'useFrame') : own ? '' : 'buy';
-        return row(it.name, (sale && !own ? '오늘 30% 할인 · ' : '') + (it.desc || '') + (cat === 'food' || cat === 'toy' ? (S.inventory[it.id] ? ' · 가방에 ' + S.inventory[it.id] + '개' : '') : ''), lbl, act, it.id, !act, PT.itemIcon(cat, it));
+        return row(it.name, (sale && !own ? '오늘 30% 할인 · ' : '') + (it.desc || '') + (cat === 'food' || cat === 'toy' ? (S.inventory[it.id] ? ' · 가방에 ' + S.inventory[it.id] + '개' : '') : ''), lbl, act, it.id, !act, PT.itemIcon(cat, it), cat === 'furniture' || cat === 'outfit');
       }).join('');
     }
     return page('', win({ title: '모모 상점', icon: '#E83A7A', close: 'tv', cls: 'fill', body: '<div class="dlg">' +
       tabstrip(PT.SHOP_CATS, cat, 'shopCat') + '<div class="panel wscroll" style="padding:4px"><div class="listview">' + body + '</div></div>' +
       '<p class="para small muted" style="padding:8px 2px 0">기본 식사(먹이기)는 언제나 무료예요. 코인은 특별한 간식, 가구, 옷, 테이프에만 써요.</p></div>',
-      status: [{ html: '보유 코인' }, { w: 96, html: '<span id="coins2" class="num">' + S.coins + '</span> 코인' }] }) + iconRow(SHORTCUTS(), '바로 가기'));
+      status: [{ html: '그림을 누르면 미리보기' }, { w: 96, html: '<span id="coins2" class="num">' + S.coins + '</span> 코인' }] }) + iconRow(SHORTCUTS(), '바로 가기') + (shop.preview ? shop.previewWin() : ''));
   };
 
   /* ════════ 성장 기록 ════════ */

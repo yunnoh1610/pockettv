@@ -8,7 +8,7 @@
     /* 친구를 아직 안 골랐으면 TV 대신 고르기 화면 */
     if (!PT.S.character && ['tv', 'profile', 'shop'].indexOf(name) >= 0) name = 'charselect';
     if (name !== 'tv') PT.screens.tv.careOpen = false;
-    if (name !== cur) { PT.screens.library.propsOpen = false; PT.screens.memories.playOpen = false; if (name === 'charselect') { PT.screens.charselect.sel = null; PT.screens.charselect.draft = null; } }
+    if (name !== cur) { PT.screens.library.propsOpen = false; PT.screens.memories.playOpen = false; PT.screens.shop.preview = null; if (name === 'charselect') { PT.screens.charselect.sel = null; PT.screens.charselect.draft = null; } }
     if (name === 'shop' && params && params.cat) PT.screens.shop.cat = params.cat;
     cur = name;
     if (location.hash.slice(1) !== name) history.replaceState(null, '', location.pathname + location.search + '#' + name);
@@ -28,7 +28,7 @@
     app.innerHTML = PT.nm(sc.render());
     var s2 = app.querySelector('.scroll'); if (s2) s2.scrollTop = top;
     if (sc.mount) sc.mount();
-    var ms = document.getElementById('mem-screen'); if (ms) PT.fitStage(ms);
+    document.querySelectorAll('#mem-screen, .screen[data-fit]').forEach(function (el) { PT.fitStage(el); });
     applyTheme();
   };
   /* 토스트 상자는 다시 그릴 때 사라지지 않도록 바깥에 둔다 */
@@ -107,8 +107,10 @@
     dbgState: function (el) { PT.R.forceState = el.dataset.v; PT.screens.tv.spriteSig = null; PT.rerender(); },
     invite: function (el) { PT.answerInvite(el.dataset.v === '1'); PT.screens.tv.update(); },
     libTab: function (el) { PT.screens.library.tab = el.dataset.v; PT.screens.library.propsOpen = false; PT.rerender(true); },
-    pickTape: function (el) { var L = PT.screens.library; L.sel = el.dataset.id; L.propsOpen = true; PT.rerender(); },
-    libProps: function () { var L = PT.screens.library; L.propsOpen = !L.propsOpen; if (L.tab !== 'shelf') { L.tab = 'shelf'; L.propsOpen = true; } PT.rerender(); },
+    pickTape: function (el) { var L = PT.screens.library; if (!L.propsOpen) PT.ui.animNext = true; L.sel = el.dataset.id; L.propsOpen = true; PT.rerender(); },
+    shopPreview: function (el) { var s = PT.screens.shop; if (!s.preview) PT.ui.animNext = true; s.preview = { id: el.dataset.id, cat: el.dataset.cat }; PT.rerender(); },
+    shopPreviewClose: function () { PT.screens.shop.preview = null; PT.rerender(); },
+    libProps: function () { var L = PT.screens.library; L.propsOpen = !L.propsOpen; if (L.propsOpen) PT.ui.animNext = true; if (L.tab !== 'shelf') { L.tab = 'shelf'; L.propsOpen = true; } PT.rerender(); },
     playTape: function (el) { var id = el.dataset.id; if (!(PT.S.vcr.tape === id && PT.S.vcr.mode !== 'stop')) PT.playTape(id, 'manual'); PT.go('tv'); },
     buyTape: function (el) {
       var t = PT.tapeById(el.dataset.id), pr = PT.price(t.unlock);
@@ -170,7 +172,7 @@
     /* 추억 */
     memTab: function (el) { var m = PT.screens.memories; m.tab = el.dataset.v; m.edit = false; m.playOpen = false; PT.rerender(true); },
     memClose: function () { var m = PT.screens.memories; m.playOpen = false; m.edit = false; PT.rerender(); },
-    memPick: function (el) { var m = PT.screens.memories; if (!el.dataset.id) return; m.sel = el.dataset.id; m.pos = 0; m.playing = true; m.edit = false; m.playOpen = true; if (m.tab !== 'list' && m.tab !== 'fav') m.tab = 'list'; PT.rerender(); },
+    memPick: function (el) { var m = PT.screens.memories; if (!el.dataset.id) return; if (!m.playOpen || m.sel !== el.dataset.id) PT.ui.animNext = true; m.sel = el.dataset.id; m.pos = 0; m.playing = true; m.edit = false; m.playOpen = true; if (m.tab !== 'list' && m.tab !== 'fav') m.tab = 'list'; PT.rerender(); },
     memOpen: function (el) { var m = PT.screens.memories; m.tab = 'list'; m.filterTape = null; m.sel = el.dataset.id; m.pos = 0; m.playing = true; m.playOpen = true; PT.rerender(true); },
     memRew: function () { PT.screens.memories.pos = 0; PT.rerender(); },
     memPlay: function () { PT.screens.memories.playing = true; PT.rerender(); },
@@ -239,7 +241,7 @@
       PT.tick(0); PT.rerender();
     },
     /* 상점 */
-    shopCat: function (el) { PT.screens.shop.cat = el.dataset.v; PT.rerender(true); },
+    shopCat: function (el) { PT.screens.shop.cat = el.dataset.v; PT.screens.shop.preview = null; PT.rerender(true); },
     buy: function (el) {
       var S = PT.S, cat = el.dataset.cat, it = PT.itemDef(el.dataset.id), pr = PT.price(it);
       if (!PT.spend(pr)) return;

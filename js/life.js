@@ -342,6 +342,11 @@
     if (R.line && now < R.lineUntil) return R.line;
     if (R.care) return R.care.line;
     if (R.bc) return R.bc.line;
+    return PT.ambientLine();
+  };
+  /* 혼잣말: 심야 라디오 시간이면 라디오 멘트, 아니면 지금 행동에 맞는 말 (행동이 바뀔 때만 새로 고름) */
+  PT.ambientLine = function () {
+    var R = PT.R;
     if (PT.isRadio()) return R.radioLine || (R.radioLine = PT.pick(PT.RADIO_LINES));
     var a = PT.ACTS[PT.S.life2.act] || PT.ACTS.window;
     if (!R.actLine || R.actLineFor !== PT.S.life2.since) {
