@@ -492,3 +492,7 @@ body.mini .screen { flex: 1; height: auto; }
 /* 코인 획득: 작업 표시줄 코인 옆에서 떠오르는 작은 글자 */
 .coinfloat { position: absolute; right: 14px; bottom: calc(52px + env(safe-area-inset-bottom, 0px)); z-index: 80; padding: 2px 6px; background: #FFFFE1; border: 1px solid #000; font-size: 11px; color: #000; pointer-events: none; white-space: nowrap; animation: coinUp 1.6s steps(8) forwards; }
 @keyframes coinUp { 0% { opacity: 0; transform: translateY(6px) } 15% { opacity: 1; transform: none } 75% { opacity: 1 } 100% { opacity: 0; transform: translateY(-22px) } }
+
+/* 휴대폰: 두 번 눌러 확대·누를 때 확대 막기 (앱처럼 고정) */
+html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; }
+.device, .device * { touch-action: manipulation; }
