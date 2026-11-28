@@ -482,3 +482,13 @@ body.mini .screen { flex: 1; height: auto; }
 .pvbtn .pvtag { font-size: 9px; color: var(--navy); text-decoration: underline; }
 .pvbtn:focus-visible { outline: 1px dotted #000; }
 .pvscreen { height: clamp(130px, 24dvh, 190px); flex: none; }
+
+/* ── 알림 창은 화면 정가운데 (뒤 화면은 그대로 쓸 수 있게 창 밖은 눌러도 통과) ── */
+#popwin { position: absolute; inset: 0; top: 0; bottom: 0; left: 0; right: 0; z-index: 75; display: none; align-items: center; justify-content: center; padding: 0 18px; pointer-events: none; transform: none; animation: none; }
+#popwin.show { display: flex; animation: none; }
+#popwin > .win { pointer-events: auto; width: 100%; max-width: 360px; animation: popCenter .16s steps(3); }
+@keyframes popCenter { from { opacity: 0; transform: scale(.94) } to { opacity: 1; transform: none } }
+#popwin .popbody .btnrow { justify-content: center; }
+/* 코인 획득: 작업 표시줄 코인 옆에서 떠오르는 작은 글자 */
+.coinfloat { position: absolute; right: 14px; bottom: calc(52px + env(safe-area-inset-bottom, 0px)); z-index: 80; padding: 2px 6px; background: #FFFFE1; border: 1px solid #000; font-size: 11px; color: #000; pointer-events: none; white-space: nowrap; animation: coinUp 1.6s steps(8) forwards; }
+@keyframes coinUp { 0% { opacity: 0; transform: translateY(6px) } 15% { opacity: 1; transform: none } 75% { opacity: 1 } 100% { opacity: 0; transform: translateY(-22px) } }

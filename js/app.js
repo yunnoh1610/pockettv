@@ -13,6 +13,7 @@
     cur = name;
     if (location.hash.slice(1) !== name) history.replaceState(null, '', location.pathname + location.search + '#' + name);
     PT.rerender(true);
+    if (name === 'tv' && popQueue.length && !document.querySelector('#popwin.show')) setTimeout(function () { if (popQueue.length && !document.querySelector('#popwin.show')) showPop(popQueue.shift()); }, heldPop ? 1200 : 500);
     if (name === 'tv' && heldPop) {
       var hp = heldPop; heldPop = null;
       setTimeout(function () {
@@ -46,6 +47,7 @@
   /* ── 버튼 동작 ── */
   var A = {
     care: function (el) { PT.doCare(el.dataset.k); PT.screens.tv.update(); PT.screens.tv.drawCmds(); },
+    letters: function () { PT.screens.memories.tab = 'letters'; PT.go('memories'); },
     careMore: function () { var t = PT.screens.tv; t.more = !t.more; t.drawCmds(); },
     menu: function (el) {
       var open = el.classList.contains('open');
@@ -317,29 +319,39 @@
     if (!toggler) closePops();
     /* 알림 팝업 안의 단추: 먼저 알림을 닫고 동작 → 그 동작의 대답이 새 알림으로 뜸 */
     var inPop = (a || g) && (a || g).closest('#popwin');
-    if (inPop && !(a && a.disabled)) closePop();
+    if (inPop && !(a && a.disabled)) { closePop(); if (a && a.dataset.act === 'popClose') return; }
     if (g) { e.preventDefault(); PT.beep(440); PT.go(g.dataset.go); return; }
     if (a && A[a.dataset.act] && !a.disabled) { PT.audio && PT.S.opts.sound && PT.audio(); A[a.dataset.act](a); PT.save(); }
   }
 
   /* ── 알림 팝업: 대사·초대·방송·버그·아픔 같은 일이 생기면 바탕화면 아래쪽에 창으로 뜸 ── */
-  var popTimer = null, popSerial = 0, popLevel = 0;
-  var POP_LEVEL = { say: 1, bc: 2, bug: 3, invite: 3, sick: 4 };
+  var popTimer = null, popSerial = 0, popLevel = 0, popQueue = [], popLine = '';
+  var POP_LEVEL = { say: 1, info: 2, bc: 2, bug: 3, invite: 3, sick: 4 };
+  /* 알림을 닫으면 기다리던 다음 알림이 이어서 뜸 */
   function closePop() {
-    clearTimeout(popTimer); popLevel = 0;
+    clearTimeout(popTimer); popLevel = 0; popLine = '';
     var box = document.getElementById('popwin'); if (box) { box.classList.remove('show'); box.innerHTML = ''; }
+    if (popQueue.length) { var nx = popQueue.shift(); setTimeout(function () { showPop(nx); }, 160); }
   }
   PT.closePop = closePop;
   PT.showTip = function (line) { showPop({ kind: 'say', title: '알림', off: true, ico: PT.ui.info, line: line, sec: 5 }); };
   function showPop(o) {
     var box = document.getElementById('popwin');
     if (!box || MINI) return;
-    var lv = POP_LEVEL[o.kind] || 1;
-    if (box.classList.contains('show') && lv < popLevel) return; /* 더 중요한 알림이 떠 있으면 가벼운 대사는 넘김 */
-    popSerial++; popLevel = lv;
+    var lv = POP_LEVEL[o.kind] || 1, showing = box.classList.contains('show');
+    /* 같은 내용이 이미 떠 있거나 기다리는 중이면 겹쳐 띄우지 않음 */
+    if (showing && popLine === o.line) return;
+    if (popQueue.some(function (q) { return q.line === o.line; })) return;
+    if (showing) {
+      if (lv < popLevel) { if (o.kind !== 'say') popQueue.push(o); return; } /* 더 중요한 알림이 떠 있으면 줄 서서 기다림 */
+      if (lv === popLevel && o.kind !== 'say' && popLevel >= 2) { popQueue.push(o); return; }
+    }
+    popSerial++; popLevel = lv; popLine = o.line;
     var btns = (o.buttons || []).map(function (b, i) {
-      return '<button class="btn95' + (i === 0 ? ' focus' : '') + '" data-act="' + b[1] + '"' + (b[2] ? ' data-k="' + b[2] + '"' : '') + (b[3] != null ? ' data-v="' + b[3] + '"' : '') + '>' + b[0] + '</button>';
+      var attr = b[1] === 'go' ? ' data-go="' + b[2] + '"' : ' data-act="' + b[1] + '"' + (b[2] ? ' data-k="' + b[2] + '"' : '') + (b[3] != null ? ' data-v="' + b[3] + '"' : '');
+      return '<button class="btn95' + (i === 0 ? ' focus' : '') + '"' + attr + '>' + b[0] + '</button>';
     }).join('');
+    if (!btns && o.kind === 'info') btns = '<button class="btn95 focus" data-act="popClose">확인</button>';
     box.innerHTML = PT.nm(PT.ui.win({ title: PT.esc(o.title), icon: o.icon || '#E83A7A', off: o.off, btns: 'close', cls: 'popwin', label: o.title, body:
       '<div class="wbody popbody" role="' + (lv >= 3 ? 'alertdialog' : 'status') + '"><div class="say">' + (o.ico || PT.ui.heart) + '<span>' + PT.esc(PT.nm(o.line)) + '</span></div>' + (btns ? '<div class="btnrow">' + btns + '</div>' : '') + '</div>' }))
       .replace('<span class="wbtn" aria-hidden="true">×</span>', '<button class="wbtn" data-act="popClose" aria-label="알림 닫기">×</button>');
@@ -347,6 +359,38 @@
     clearTimeout(popTimer);
     if (o.sec) popTimer = setTimeout(closePop, o.sec * 1000);
   }
+  /* ── 모든 안내 문구(전에는 위쪽 풍선 도움말)를 화면 가운데 알림 창으로.
+        코인 획득처럼 자주 생기는 것만 작업 표시줄 코인 옆에 작은 글자로 ── */
+  var WARN_RE = /부족|막혔|아니에요|못했|못 |쓸 수 없|없어요|없어서|적어 주세요|넣어 주세요|형식으로/;
+  function alertTitle(msg) {
+    if (/새 테이프/.test(msg)) return '새 테이프';
+    if (/자동 녹화|추억 이미지/.test(msg)) return '추억';
+    if (/친밀도/.test(msg)) return '축하해요';
+    if (/편지/.test(msg)) return '새 편지';
+    if (/자동 재생|루틴|REPEAT|FF는|테이프가 (아직 )?없어서|이어서 볼|비가 와요|선반에 꽂/.test(msg)) return '테이프';
+    if (/샀어요|상점|간식|옷을/.test(msg)) return '상점';
+    if (/설정|생일|불러요|날씨|팝업|백업/.test(msg)) return '설정';
+    return '알림';
+  }
+  function coinFloat(text) {
+    var dev = document.getElementById('device'); if (!dev) return;
+    var el = document.createElement('div');
+    el.className = 'coinfloat'; el.textContent = text;
+    dev.appendChild(el);
+    setTimeout(function () { el.remove(); }, 1600);
+  }
+  PT.toast = function (msg) {
+    msg = PT.nm(String(msg));
+    var coin = msg.match(/^(.*?)\s*\+(\d+) 코인$/);
+    if (coin) { coinFloat('+' + coin[2] + (coin[1] ? ' · ' + coin[1] : '')); PT.beep(880); return; }
+    if (MINI) return;
+    var warn = WARN_RE.test(msg);
+    var o = { kind: 'info', title: warn ? '경고' : alertTitle(msg), off: false, icon: warn ? '#E8B93C' : '#A6CAF0', ico: warn ? PT.ui.warn : PT.ui.info, line: msg, sec: warn ? 4 : 3 };
+    if (/편지/.test(msg)) { o.buttons = [['편지 보기', 'letters'], ['나중에', 'popClose']]; o.sec = 8; }
+    /* 시작 마법사·친구 고르기 중엔 기다렸다가 TV에서 */
+    if (cur === 'intro' || cur === 'charselect' || !cur) { if (!popQueue.some(function (q) { return q.line === o.line; })) popQueue.push(o); return; }
+    showPop(o);
+  };
   PT.onEvent = function (type, d) {
     var tvs = PT.screens.tv, name = PT.charName();
     /* 시작 화면을 먼저 보여 주고, 알림은 TV 화면에 들어간 다음에 띄움 (더 중요한 것 하나만 기억) */
@@ -358,7 +402,7 @@
     if (tvs.careOpen && cur === 'tv' && type !== 'sick') return;
     if (type === 'say') {
       if (cur === 'tv') { PT.screens.tv.update(); return; }
-      PT.toast(name + ': ' + d.line);
+      showPop({ kind: 'say', title: name, line: d.line, sec: 3 });
     }
     else if (type === 'invite') {
       if (cur === 'tv') PT.screens.tv.update();
