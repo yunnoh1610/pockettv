@@ -80,6 +80,11 @@
   };
 
   /* ── VHS 재생 ── */
+  /* 하루 테이프(생활형)는 잠자는 시간엔 새소리 대신 풀벌레 소리 */
+  PT.tapeSound = function () {
+    var t = PT.curTape();
+    return t.life && PT.isSleepTime(PT.now()) ? 'night' : t.sound;
+  };
   PT.curTape = function () { return PT.tapeById(PT.S.vcr.tape) || PT.tapeById('01'); };
   PT.elapsed = function () {
     var v = PT.S.vcr;

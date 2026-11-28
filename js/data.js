@@ -21,7 +21,7 @@ PT.ACTS = {
   read:    { label: '혼자 책 읽기', spot: 'shelf', prop: 'book', trait: 'read', lines: ['이 책 진짜 재밌어.', '한 장만 더 읽을래.', '주인공이 너무 멋져.'] },
   knit:    { label: '뜨개질', spot: 'sofa', prop: 'yarn', trait: 'knit', lines: ['한 코, 두 코…', '목도리가 거의 다 됐어!', '실이 엉키면 안 돼.'] },
   nap:     { label: '낮잠 자기', spot: 'bed', prop: 'sleep', trait: 'rest', lines: ['음냐…', '조금만 누워 있을래.'] },
-  sleep:   { label: '꿈나라 여행 중', spot: 'bed', prop: 'sleep', trait: 'rest', lines: ['Zzz…', '잘 자. 내일도 여기 있을게.'] },
+  sleep:   { label: '쿨쿨 자는 중', spot: 'bed', prop: 'sleep', trait: 'rest', lines: ['Zzz…', '잘 자. 내일도 여기 있을게.'] },
   work:    { label: '책상에서 일하기', spot: 'desk', prop: 'laptop', trait: 'work', lines: ['같이 힘내 보자.', '이 메일만 보내고…', '거의 다 했어!'] },
   study:   { label: '책상에서 공부하기', spot: 'desk', prop: 'book', trait: 'work', lines: ['이 문제 어렵다…', '집중, 집중!', '필기 깔끔하게 해야지.'] },
   coffee:  { label: '커피 마시기', spot: 'table', prop: 'cup', trait: 'work', lines: ['한 잔 마시고 하자.', '향이 좋다.'] },

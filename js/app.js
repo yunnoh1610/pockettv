@@ -371,7 +371,7 @@
   /* ── 배경 소리 (Web Audio로 만든 환경음) ── */
   var amb = null;
   PT.ambient = function () {
-    var S = PT.S, v = S.vcr, want = S.opts.sound && v.mode === 'play' ? (PT.curTape().sound || 'none') : 'none';
+    var S = PT.S, v = S.vcr, want = S.opts.sound && v.mode === 'play' ? (PT.tapeSound() || 'none') : 'none';
     if (amb && amb.key === want) return;
     if (amb) { amb.stop(); amb = null; }
     if (want === 'none') return;
@@ -447,6 +447,7 @@
       var c2 = document.getElementById('coins2'); if (c2) c2.textContent = PT.S.coins;
       var ck = document.getElementById('tray-clock'); if (ck) { var d = new Date(PT.now()); ck.textContent = PT.p2(d.getHours()) + ':' + PT.p2(d.getMinutes()); }
       if (n % 5 === 0) PT.save();
+      if (n % 10 === 0) PT.ambient(); /* 밤낮이 바뀌면 배경 소리도 바뀜 */
       if (n % 1800 === 0 && PT.S.opts.weather) PT.fetchWeather();
     }, 1000);
     /* 다른 창(미니 TV)과 상태 공유 */

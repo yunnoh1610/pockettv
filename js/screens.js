@@ -235,7 +235,8 @@
     }
     if (rem != null) return { left: (v.stepMin != null || t.mode === 'timed' ? '남은 시간 ' : '') + PT.fmtMS(rem), right: t.link || '' };
     if (t.mode === 'condition') return { left: 'SP · ' + (PT.SOUNDS[t.sound] || ''), right: S.weather && S.opts.weather ? S.weather.desc + ' ' + Math.round(S.weather.temp) + '°' : '' };
-    return { left: 'SP' + (t.sound && t.sound !== 'none' ? ' · ' + PT.SOUNDS[t.sound] : ''), right: '' };
+    var snd = PT.tapeSound();
+    return { left: 'SP' + (snd && snd !== 'none' ? ' · ' + PT.SOUNDS[snd] : ''), right: '' };
   }
   tv.update = function () {
     var S = PT.S, v = S.vcr, R = PT.R, t = PT.curTape();
