@@ -451,3 +451,7 @@ body.mini .screen { flex: 1; height: auto; }
   .dicon > .ico { width: 34px; height: 34px; }
   .dicon .ico svg { width: 26px; height: 26px; }
 }
+
+/* 캐릭터 말풍선: 사건 대사는 조금 더 크고 진하게 */
+.bubble { max-width: 200px; white-space: normal; word-break: keep-all; }
+.bubble.event { font-size: 12px; padding: 4px 8px; border-width: 2px; box-shadow: 3px 3px 0 rgba(0,0,0,.35); }

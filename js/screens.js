@@ -166,7 +166,7 @@
     return '<div class="stage" id="tv-stage"><div class="room" id="tv-room" style="position:absolute;inset:0"></div>' +
       '<div class="night-veil" id="tv-dark"></div><div id="tv-moon" class="moon-item"></div><div id="tv-bugs"></div>' +
       '<div class="momo" id="tv-momo"><div id="tv-body" style="position:relative"><div id="tv-sprite"></div><div id="tv-prop"></div><div id="tv-fx"></div></div></div>' +
-      '<div class="bubble" id="tv-bubble" aria-hidden="true"></div></div>';
+      '<div class="bubble" id="tv-bubble" role="status" aria-live="polite"></div></div>';
   };
   PT.tvScreenHTML = function () {
     return '<div class="screen" id="tv-screen" data-act="screenTap"><div class="ceiling" aria-hidden="true"></div>' + PT.tvStageHTML() +
@@ -196,7 +196,7 @@
     if (!box) return;
     if (!tv.careOpen) { box.innerHTML = ''; return; }
     box.innerHTML = PT.nm(win({ titleId: 'tv-who', title: PT.charName() + ' 돌보기', icon: '#E83A7A', btns: 'close', cls: 'popwin carewin', label: '돌보기', body:
-      '<div class="wbody saybody" aria-live="polite"><div class="say">' + HEART('#E83A7A') + '<span id="tv-line"></span></div>' +
+      '<div class="wbody saybody">' +
       '<div class="invite" id="tv-invite" style="display:none"><button class="btn95 focus" data-act="invite" data-v="1">좋아</button><button class="btn95" data-act="invite" data-v="0">나중에</button></div>' +
       '<div class="caregrid" id="tv-cmds"></div><div class="caregrid more" id="tv-more"></div>' +
       '<div class="sunk gaugebox" id="tv-gauges"></div></div>' }).replace('<span class="wbtn" aria-hidden="true">×</span>', '<button class="wbtn" data-act="careOpen" aria-label="돌보기 닫기">×</button>'));
@@ -301,12 +301,24 @@
     /* 평소 혼잣말은 캐릭터 머리 위 말풍선으로 잠깐 */
     var bub = $('tv-bubble');
     if (bub) {
-      var now = PT.now(), ambient = !(R.line && now < R.lineUntil) && !care && !R.hide && !R.invite && !tv.careOpen;
+      var now = PT.now(), event = (R.line && now < R.lineUntil) || care || R.invite || R.hide;
       var txt = PT.nm(PT.currentLine());
-      if (ambient && txt !== tv.bubbleText) { tv.bubbleText = txt; tv.bubbleUntil = now + 6000; bub.textContent = txt; }
-      var showB = ambient && now < (tv.bubbleUntil || 0) && !R.moving;
-      bub.classList.toggle('show', showB);
-      if (showB) { bub.style.left = Math.max(4, Math.min(344 - 184, R.x + 39 - 90)) + 'px'; bub.style.bottom = Math.min(200, R.b + 92) + 'px'; }
+      /* 같은 말을 다시 해도 새 대사로 보이게: 대사 시각까지 포함해 비교 */
+      var key = txt + '|' + (R.line && now < R.lineUntil ? R.lineUntil : '') + '|' + (care ? care.until : '');
+      if (key !== tv.bubbleText) {
+        tv.bubbleText = key; bub.textContent = txt;
+        tv.bubbleUntil = now + (R.line && now < R.lineUntil ? Math.max(3500, R.lineUntil - now) : event ? 3500 : 6000);
+        tv.bubbleEvent = !!event;
+      }
+      /* 사건 대사는 걸어가는 중에도 보이고, 혼잣말은 멈춰 있을 때만 */
+      var showB = (now < (tv.bubbleUntil || 0) || R.invite) && (tv.bubbleEvent || !R.moving);
+      bub.classList.toggle('show', !!showB);
+      bub.classList.toggle('event', !!tv.bubbleEvent);
+      if (showB) {
+        var bw = bub.offsetWidth || 180, cx = R.hide ? 172 : R.x + 39; /* 숨바꼭질 중엔 숨은 자리를 들키지 않게 가운데 */
+        bub.style.left = Math.max(4, Math.min(344 - bw - 4, cx - bw / 2)) + 'px';
+        bub.style.bottom = (R.hide ? 120 : Math.min(150, R.b + 92)) + 'px';
+      }
     }
     /* 상태.txt */
     var st = S.stats;

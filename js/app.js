@@ -13,7 +13,13 @@
     cur = name;
     if (location.hash.slice(1) !== name) history.replaceState(null, '', location.pathname + location.search + '#' + name);
     PT.rerender(true);
-    if (name === 'tv' && heldPop) { var hp = heldPop; heldPop = null; setTimeout(function () { PT.onEvent(hp[0], hp[1]); }, 400); }
+    if (name === 'tv' && heldPop) {
+      var hp = heldPop; heldPop = null;
+      setTimeout(function () {
+        if (hp[0] === 'say') { PT.R.line = hp[1].line; PT.R.lineUntil = PT.now() + Math.max(4, hp[1].sec || 4) * 1000; PT.screens.tv.update(); }
+        else PT.onEvent(hp[0], hp[1]);
+      }, 400);
+    }
   };
   var heldPop = null;
   PT.rerender = function (fresh) {
@@ -331,8 +337,14 @@
     }
     /* 돌보기 창이 열려 있으면 대사는 그 창 안에 보이므로 따로 띄우지 않음 */
     if (tvs.careOpen && cur === 'tv' && type !== 'sick') return;
-    if (type === 'say') showPop({ kind: 'say', title: name, line: d.line, sec: Math.max(3, Math.min(8, d.sec || 4)) });
-    else if (type === 'invite') showPop({ kind: 'invite', title: name, line: d.line, sec: 30, buttons: [['좋아', 'invite', '', 1], ['나중에', 'invite', '', 0]] });
+    if (type === 'say') {
+      if (cur === 'tv') { PT.screens.tv.update(); return; }
+      PT.toast(name + ': ' + d.line);
+    }
+    else if (type === 'invite') {
+      if (cur === 'tv') PT.screens.tv.update();
+      showPop({ kind: 'invite', title: name, line: cur === 'tv' ? name + PT.josa(name, '이', '가') + ' 같이 놀고 싶어 해요.' : d.line, sec: 30, buttons: [['좋아', 'invite', '', 1], ['나중에', 'invite', '', 0]] });
+    }
     else if (type === 'bc') showPop({ kind: 'bc', title: 'ON AIR · ' + d.title, icon: '#7A3FC8', line: d.line, sec: 12 });
     else if (type === 'bug') showPop({ kind: 'bug', title: '알림', off: true, ico: PT.ui.info, line: '노이즈 버그가 ' + d.n + '마리 생겼어요. 오래 두면 ' + name + PT.josa(name, '이', '가') + ' 아플 수 있어요.', sec: 12, buttons: [['청소하기', 'care', 'clean'], ['나중에', 'popClose']] });
     else if (type === 'sick') showPop({ kind: 'sick', title: '경고', ico: PT.ui.warn, line: d.line, sec: 0, buttons: [['수리하기', 'care', 'repair'], ['나중에', 'popClose']] });

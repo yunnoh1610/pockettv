@@ -377,7 +377,7 @@
   }
   PT.doCare = function (key) {
     var S = PT.S, st = S.stats, sleeping = PT.isAsleep();
-    if (sleeping && ['sleep', 'pet', 'rec', 'look', 'dress', 'clean', 'repair'].indexOf(key) < 0) { PT.say('쿨쿨… (모모가 자고 있어요. 불 끄기 버튼을 다시 누르면 깨어나요)', 3); return; }
+    if (sleeping && ['sleep', 'pet', 'rec', 'look', 'dress', 'clean', 'repair'].indexOf(key) < 0) { PT.say('쿨쿨… (모모가 자고 있어요. 불 켜기를 누르면 깨어나요)', 3); return; }
     var C = PT.CARE_CFG;
     PT.beep(700);
     switch (key) {
