@@ -1,6 +1,6 @@
 /* 포켓티비 서비스 워커: 앱 파일을 저장해 두고 오프라인에서도 열리게 한다.
    파일을 고치면 VERSION을 올려야 사용자 기기에 새 버전이 들어간다. */
-var VERSION = 'pockettv-v16';
+var VERSION = 'pockettv-v18';
 var APP = [
   './', './index.html', './manifest.webmanifest',
   './css/style.css', './data/pockettv-sprites.json',

@@ -410,3 +410,18 @@ body.mini .screen { flex: 1; height: auto; }
 /* 앱처럼: 화면을 누를 때 글자가 선택되거나 회색으로 칠해지지 않게 (입력칸은 그대로) */
 .device { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
 .device input, .device textarea, .device select, .device .notepad { -webkit-user-select: text; user-select: text; }
+
+/* ── 모든 탭이 TV와 같은 배치: 메인 창(남은 높이) + 아이콘 줄, 보조 창은 위에서 내려오는 팝업 ── */
+.dlgslot { position: static; }
+.dlgpop { position: absolute; left: 10px; right: 10px; top: 62px; z-index: 30; max-height: calc(100% - 140px); overflow-y: auto; animation: dropIn .16s steps(3); }
+.dlgpop .memscreen { height: clamp(140px, 26dvh, 200px); }
+.wizard .wizard-main { flex: 1 1 auto; min-height: 0; display: flex; gap: 10px; align-items: center; padding: 10px 6px 12px; overflow-y: auto; }
+.wizard .wizard-main .wizard-art { align-self: center; }
+@media (max-height: 820px) { .dlgpop { top: 54px; } }
+@media (max-height: 680px) { .dlgpop { top: 46px; } }
+/* 팝업 자리(빈 칸)는 배치에 끼지 않게, 아이콘 이름은 한 줄로 → 모든 탭의 메인 창 높이가 같아짐 */
+#tv-carepop, .dlgslot { display: contents; }
+.dicon { white-space: nowrap; min-width: 0; }
+.dicon > .ico { flex: none; }
+.dicon { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 380px) { .dicon { font-size: 10px; letter-spacing: -0.02em; } }

@@ -32,6 +32,24 @@
     pause: dico([[2, 2, 2, 5, V], [5, 2, 2, 5, V]]),
     stop: dico([[2, 2, 5, 5, V]]),
     rec: dico([[3, 2, 3, 5, RD], [2, 3, 5, 3, RD], [3, 3, 1, 1, '#FFFFFF']]),
+    tape: dico([[1, 3, 7, 4, '#1A1A2A'], [2, 4, 5, 1, '#F7EED6'], [2, 6, 1, 1, '#CFCFDA'], [6, 6, 1, 1, '#CFCFDA']]),
+    list: dico([[2, 2, 1, 1, RD], [4, 2, 3, 1, V], [2, 4, 1, 1, RD], [4, 4, 3, 1, V], [2, 6, 1, 1, RD], [4, 6, 3, 1, V]]),
+    clock: dico([[3, 1, 3, 1, V], [2, 2, 1, 1, V], [6, 2, 1, 1, V], [1, 3, 1, 3, V], [7, 3, 1, 3, V], [2, 6, 1, 1, V], [6, 6, 1, 1, V], [3, 7, 3, 1, V], [4, 3, 1, 2, V], [5, 4, 1, 1, V]]),
+    plus: dico([[4, 2, 1, 5, V], [2, 4, 5, 1, V]]),
+    info: dico([[4, 2, 1, 1, '#0A246A'], [4, 4, 1, 3, '#0A246A'], [3, 6, 3, 1, '#0A246A']]),
+    bag: dico([[3, 1, 3, 1, V], [3, 2, 1, 1, V], [5, 2, 1, 1, V], [2, 3, 5, 4, RD], [3, 4, 3, 1, '#FFFFFF']]),
+    star: dico([[4, 1, 1, 2, '#E8B93C'], [1, 3, 7, 1, '#E8B93C'], [2, 4, 5, 1, '#E8B93C'], [3, 5, 3, 1, '#E8B93C'], [2, 6, 2, 1, '#E8B93C'], [5, 6, 2, 1, '#E8B93C']]),
+    cal: dico([[1, 2, 7, 6, '#FFFFFF'], [1, 2, 7, 2, RD], [2, 1, 1, 2, V], [6, 1, 1, 2, V], [2, 5, 1, 1, V], [4, 5, 1, 1, V], [6, 5, 1, 1, V], [2, 6, 1, 1, V]]),
+    chart: dico([[2, 5, 1, 2, V], [4, 3, 1, 4, V], [6, 2, 1, 5, RD], [1, 7, 7, 1, V]]),
+    mail: dico([[1, 2, 7, 5, '#FFFFFF'], [1, 2, 1, 1, V], [2, 3, 1, 1, V], [3, 4, 3, 1, V], [6, 3, 1, 1, V], [7, 2, 1, 1, V], [1, 6, 7, 1, V]]),
+    pic: dico([[1, 2, 7, 5, '#A6CAF0'], [2, 5, 2, 2, '#2EA84A'], [4, 4, 3, 3, '#2EA84A'], [5, 3, 1, 1, '#FFE45A']]),
+    monitor: dico([[1, 1, 7, 5, V], [2, 2, 5, 3, '#A6CAF0'], [4, 6, 1, 1, V], [2, 7, 5, 1, V]]),
+    antenna: dico([[2, 1, 1, 1, V], [6, 1, 1, 1, V], [3, 2, 1, 1, V], [5, 2, 1, 1, V], [4, 3, 1, 1, V], [2, 4, 5, 4, V], [3, 5, 3, 2, '#A6CAF0']]),
+    face: dico([[2, 2, 5, 5, '#FFFFFF'], [3, 3, 1, 1, V], [5, 3, 1, 1, V], [3, 5, 3, 1, RD]]),
+    gear: dico([[3, 1, 3, 1, V], [1, 3, 1, 3, V], [7, 3, 1, 3, V], [3, 7, 3, 1, V], [2, 2, 5, 5, V], [3, 3, 3, 3, '#FFB8F0'], [4, 4, 1, 1, V]]),
+    tv: dico([[2, 1, 1, 1, V], [6, 1, 1, 1, V], [1, 2, 7, 5, V], [2, 3, 5, 3, '#A6CAF0'], [2, 7, 1, 1, V], [6, 7, 1, 1, V]]),
+    disk: dico([[1, 1, 7, 7, '#2F6BFF'], [3, 1, 3, 2, '#FFFFFF'], [2, 5, 5, 2, '#FFFFFF']]),
+    start: dico([[1, 1, 3, 3, RD], [5, 1, 3, 3, '#2EA84A'], [1, 5, 3, 3, '#2F6BFF'], [5, 5, 3, 3, '#E8B93C']]),
     care: dico([[2, 2, 2, 1, RD], [5, 2, 2, 1, RD], [1, 3, 7, 2, RD], [2, 5, 5, 1, RD], [3, 6, 3, 1, RD], [4, 7, 1, 1, RD], [2, 3, 1, 1, '#FFFFFF']]),
     eject: dico([[4, 2, 1, 1, V], [3, 3, 3, 1, V], [2, 4, 5, 1, V], [2, 6, 5, 1, V]])
   };
@@ -75,6 +93,23 @@
   }
   function grp(legend, body, cls) { return '<fieldset class="grp' + (cls ? ' ' + cls : '') + '"><legend class="lg">' + legend + '</legend>' + body + '</fieldset>'; }
   function tile(x) { return '<div class="tile"><div class="k">' + x[0] + '</div><div class="v num">' + x[1] + '</div></div>'; }
+  /* 바탕화면 아이콘 줄: 모든 탭에서 같은 높이라 메인 창 크기가 TV와 같게 유지됨
+     it: { g(그림), label, act|go, k, v, id, on, dis } */
+  function iconRow(items, label) {
+    return '<section class="iconrow" aria-label="' + label + '">' + items.map(function (it) {
+      var attr = it.go ? ' data-go="' + it.go + '"' : ' data-act="' + it.act + '"' + (it.k != null ? ' data-k="' + it.k + '"' : '') + (it.v != null ? ' data-v="' + it.v + '"' : '') + (it.id != null ? ' data-id="' + it.id + '"' : '');
+      return '<button class="dicon' + (it.on ? ' on' : '') + '"' + attr + ' aria-label="' + it.label + '"' + (it.on ? ' aria-pressed="true"' : '') + (it.dis ? ' disabled' : '') + '><span class="ico">' + PT.DICON[it.g] + '</span>' + it.label + '</button>';
+    }).join('') + '</section>';
+  }
+  /* 바로 가기 아이콘 (상점·성장 기록·새 테이프 같은 화면에서 공통) */
+  var SHORTCUTS = function () {
+    return [{ g: 'tv', label: 'TV', go: 'tv' }, { g: 'tape', label: '테이프', go: 'library' }, { g: 'list', label: '추억', go: 'memories' }, { g: 'gear', label: '설정', go: 'settings' }, { g: 'bag', label: '상점', go: 'shop' }, { g: 'chart', label: '성장', go: 'profile' }, { g: 'face', label: '친구', go: 'charselect' }];
+  };
+  /* 보조 창은 위에서 내려오는 팝업 (TV의 돌보기 창과 같은 자리) */
+  function dlgPop(o) {
+    return '<div class="dlgslot">' + win(Object.assign({}, o, { cls: 'popwin dlgpop', btns: o.btns || 'close' }))
+      .replace(/<span class="wbtn" aria-hidden="true">×<\/span>/, '<button class="wbtn" data-act="' + o.closeAct + '" aria-label="닫기">×</button>') + '</div>';
+  }
   PT.ui = { win: win, page: page, taskbar: taskbar, heart: HEART('#E83A7A'), warn: WARN, info: INFO };
 
   /* 드롭다운 메뉴 · 시작 메뉴 항목: [라벨, 동작, 값, 체크 여부, 비활성] */
@@ -104,8 +139,8 @@
     render: function () {
       var has = !!PT.S.character;
       return page('tv',
-        win({ title: '포켓티비 시작 마법사', icon: '#FFE45A', btns: 'help', close: has ? 'tv' : null, body:
-          '<div style="display:flex;gap:10px;padding:10px 6px 12px">' +
+        win({ title: '포켓티비 시작 마법사', icon: '#FFE45A', btns: 'help', close: has ? 'tv' : null, cls: 'fill wizard', body:
+          '<div class="wizard-main">' +
           '<div class="wizard-art">' +
           '<div class="osd" style="position:absolute;left:8px;top:6px;font-size:13px">VIDEO 1</div>' +
           '<div class="osd" style="position:absolute;left:0;right:0;top:44px;text-align:center;font-size:12px;letter-spacing:.2em">POCKET TV</div>' +
@@ -119,9 +154,10 @@
             : '<p class="para">먼저 함께 지낼 친구를 한 명 골라 주세요.</p><p class="para">비디, 브라운, 플로피, 리모가 기다리고 있어요.</p><p class="para muted">계속하려면 [다음 &gt;]을 누르세요.</p>') +
           '</div></div><div class="sep" style="margin:0 4px"></div>' +
           '<div class="btnrow" style="padding:10px 6px 6px"><button class="btn95" data-go="library">&lt; 테이프</button><button class="btn95 focus" data-go="' + (has ? 'tv' : 'charselect') + '">' + (has ? '시작 &gt;' : '다음 &gt;') + '</button><button class="btn95" data-go="settings" style="min-width:64px">설정</button></div>' }) +
-        win({ title: '알림', off: true, btns: 'close', cls: 'indent-l', body: '<div style="display:flex;gap:10px;align-items:center;padding:10px 8px;font-size:12px;line-height:1.5">' + INFO + '앱을 열 때와 테이프를 꺼냈을 때 나와요. 설정 → 화면에서 끌 수 있어요.</div>' }),
-        true);
-    }
+        iconRow([{ g: 'start', label: has ? '시작' : '다음', go: has ? 'tv' : 'charselect' }].concat(SHORTCUTS().slice(1)), '바로 가기'));
+    },
+    /* 안내 문구는 화면을 먼저 보여 준 뒤 알림 팝업으로 */
+    mount: function () { setTimeout(function () { if (PT.showTip && location.hash === '#intro') PT.showTip('앱을 열 때와 테이프를 꺼냈을 때 이 화면이 나와요. 설정 → 화면에서 끌 수 있어요.'); }, 700); }
   };
 
   /* ════════ TV ════════ */
@@ -297,13 +333,22 @@
   lib.render = function () {
     var list = allTapes(), owned = list.filter(function (t) { return PT.owns(t.id); }).length;
     var path = { shelf: '테이프', routine: '루틴', auto: '자동 재생' }[lib.tab];
+    var sel = PT.tapeById(lib.sel) || list[0];
     var main = win({ title: '테이프 선반', icon: '#FFE45A', cls: 'fill', menu: [['file', '파일'], ['tape', '편집'], ['view', '보기'], ['help', '즐겨찾기']], body:
       '<div class="addr"><span class="muted">주소</span><span class="field">C:\\포켓티비\\' + path + '</span></div>' +
-      '<div style="padding:4px 2px 0">' + tabstrip([['shelf', '선반'], ['routine', '루틴'], ['auto', '자동 재생']], lib.tab, 'libTab') + '</div>' +
       (lib.tab === 'shelf' ? lib.shelfBody(list) : '<div class="panel wscroll">' + (lib.tab === 'routine' ? lib.routines() : lib.schedule()) + '</div>'),
-      status: lib.tab === 'shelf' ? [{ html: list.length + '개 개체' }, { w: 110, html: '보유 ' + owned + '개' }] : null });
-    return page('library', main + (lib.tab === 'shelf' ? lib.props(list) : ''));
+      status: lib.tab === 'shelf' ? [{ html: list.length + '개 개체 · 테이프를 누르면 등록 정보' }, { w: 76, html: '보유 ' + owned }] : [{ html: path }] });
+    var icons = iconRow([
+      { g: 'tape', label: '선반', act: 'libTab', v: 'shelf', on: lib.tab === 'shelf' },
+      { g: 'list', label: '루틴', act: 'libTab', v: 'routine', on: lib.tab === 'routine' },
+      { g: 'clock', label: '자동 재생', act: 'libTab', v: 'auto', on: lib.tab === 'auto' },
+      { g: 'info', label: '등록 정보', act: 'libProps', on: lib.propsOpen && lib.tab === 'shelf' },
+      { g: 'play', label: '재생', act: 'playTape', id: sel.id, dis: !PT.owns(sel.id) },
+      { g: 'plus', label: '새 테이프', go: 'newtape' },
+      { g: 'bag', label: '상점', go: 'shop' }], '테이프 선반 메뉴');
+    return page('library', main + icons + (lib.tab === 'shelf' && lib.propsOpen ? lib.props(list) : ''));
   };
+  lib.propsOpen = false;
   lib.shelfBody = function (list) {
     var t = PT.tapeById(lib.sel) || list[0], per = 8, shelves = '';
     for (var i = 0; i < list.length || i === 0; i += per) {
@@ -318,7 +363,7 @@
     var lockTxt = !own ? PT.UNLOCK_HINT(t) + (t.unlock.t !== 'coin' && PT.unlockProgress(t) ? ' · ' + PT.unlockProgress(t) : '') : '';
     var acts = (t.acts || (t.scenes || []).map(function (s) { return s.act; })).filter(function (x, i, a) { return a.indexOf(x) === i; }).map(function (a) { return PT.ACTS[a] ? PT.ACTS[a].label.replace(/ (하기|중)$/, '') : a; }).slice(0, 4).join(', ');
     var name = secret ? '??? 비밀 테이프' : t.name;
-    return win({ title: '‘' + esc(name) + '’ 등록 정보', btns: 'help', cls: 'indent-l', body: '<div class="wbody" style="padding:10px 8px 8px;font-size:12px">' +
+    return dlgPop({ title: '‘' + esc(name) + '’ 등록 정보', closeAct: 'libProps', body: '<div class="wbody" style="padding:10px 8px 8px;font-size:12px">' +
       '<div style="display:flex;align-items:center;gap:10px"><span class="propicon" aria-hidden="true"><span style="border-color:' + ((t.label || {}).color || '#F25AA3') + '"></span></span><span style="font-family:\'' + (secret ? 'Galmuri11' : (t.label || {}).font || 'Galmuri11') + '\',\'Galmuri11\',sans-serif;font-size:20px;line-height:1.1">' + esc(name) + '</span></div>' +
       '<div class="sep"></div>' +
       '<div class="facts"><span>종류:</span><span>' + esc(t.kind + ' · T-' + t.id + ' · ' + PT.MODE_NAMES[t.mode] + (t.dur && t.mode === 'timed' ? ' ' + t.dur + '분' : '')) + '</span>' +
@@ -407,7 +452,7 @@
       '<div class="frow"><label for="naf">끝난 뒤:</label><select id="naf" class="field" data-ch="nt" data-k="after"><option value="default">모모의 하루로 돌아가기</option>' + ownedList.map(function (t) { return '<option value="' + t.id + '"' + (x.after === t.id ? ' selected' : '') + '>' + esc(t.name) + ' 이어서 재생</option>'; }).join('') + '</select></div>' +
       chk('시작·종료 알림', '브라우저 알림으로 알려줘요', x.notify, 'ntOpt', 'notify') +
       chk('자동 녹화', '끝까지 보면 추억으로 저장해요', x.record, 'ntOpt', 'record') +
-      '</div><div class="dlgfoot"><div class="btnrow">' + (x.id ? '<button class="btn95" data-act="ntDelete">삭제</button>' : '') + '<button class="btn95 focus" data-act="ntSave">확인</button><button class="btn95" data-go="library">취소</button></div></div>' }));
+      '</div><div class="dlgfoot"><div class="btnrow">' + (x.id ? '<button class="btn95" data-act="ntDelete">삭제</button>' : '') + '<button class="btn95 focus" data-act="ntSave">확인</button><button class="btn95" data-go="library">취소</button></div></div>' }) + iconRow(SHORTCUTS(), '바로 가기'));
   };
 
   /* ════════ 루틴 편집 ════════ */
@@ -428,7 +473,7 @@
           '<button class="btn95 sq" data-act="reMove" data-i="' + i + '" data-v="-1" aria-label="위로">▲</button><button class="btn95 sq" data-act="reMove" data-i="' + i + '" data-v="1" aria-label="아래로">▼</button><button class="btn95 sq" data-act="reDel" data-i="' + i + '" aria-label="빼기">×</button></div>';
       }).join('') + '<div class="btnrow"><button class="btn95" data-act="reAdd">테이프 추가</button></div>') +
       '<p class="para small muted">시간을 비우면 무제한, 직접 멈출 때까지 재생해요. 루틴은 자동 재생 일정에도 넣을 수 있어요.</p>' +
-      '</div><div class="dlgfoot"><div class="btnrow">' + (r.id ? '<button class="btn95" data-act="reDelete">삭제</button>' : '') + '<button class="btn95 focus" data-act="reSave">확인</button><button class="btn95" data-go="library">취소</button></div></div>' }));
+      '</div><div class="dlgfoot"><div class="btnrow">' + (r.id ? '<button class="btn95" data-act="reDelete">삭제</button>' : '') + '<button class="btn95 focus" data-act="reSave">확인</button><button class="btn95" data-go="library">취소</button></div></div>' }) + iconRow(SHORTCUTS(), '바로 가기'));
   };
 
   /* ════════ 추억 ════════ */
@@ -447,24 +492,44 @@
   };
   mem.render = function () {
     var S = PT.S, unread = S.letters.some(function (l) { return !l.read; });
-    var listWin = function (body) {
-      return win({ title: 'C:\\포켓티비\\추억', off: true, btns: 'close', cls: 'fill' + (mem.tab === 'list' || mem.tab === 'fav' ? ' indent-l' : ''), body:
-        '<div style="padding:4px 2px 0">' + tabstrip([['list', '목록'], ['fav', '즐겨찾기'], ['month', '월간'], ['year', '연간'], ['letters', '편지' + (unread ? ' ●' : '')]], mem.tab, 'memTab') + '</div>' +
-        '<div class="panel wscroll" style="padding:6px">' + body + '</div>' });
-    };
-    if (mem.tab === 'month') return page('memories', listWin(mem.monthly()));
-    if (mem.tab === 'year') return page('memories', listWin(mem.yearly()));
-    if (mem.tab === 'letters') return page('memories', listWin(mem.letters()));
-    var list = mem.list();
-    if (!list.length) return page('memories', listWin((mem.filterTape ? '<div class="btnrow"><button class="btn95" data-act="memClearFilter">전체 추억 보기</button></div>' : '') +
-      '<p class="para">' + (mem.tab === 'fav' ? '즐겨찾기한 추억이 없어요. 추억을 고르고 즐겨찾기를 눌러 보세요.' : '아직 녹화된 추억이 없어요. TV에서 녹화를 눌러 보세요.') + '</p>'));
-    var m = list.filter(function (x) { return x.id === mem.sel; })[0] || list[0];
-    mem.sel = m.id;
+    var title = { list: '추억', fav: '즐겨찾기', month: '월간 하이라이트', year: '연간 결산', letters: '편지' }[mem.tab];
+    var list = mem.list(), body, m = null;
+    if (mem.tab === 'month') body = mem.monthly();
+    else if (mem.tab === 'year') body = mem.yearly();
+    else if (mem.tab === 'letters') body = mem.letters();
+    else if (!list.length) body = (mem.filterTape ? '<div class="btnrow"><button class="btn95" data-act="memClearFilter">전체 추억 보기</button></div>' : '') +
+      '<p class="para">' + (mem.tab === 'fav' ? '즐겨찾기한 추억이 없어요. 추억을 열고 즐겨찾기를 눌러 보세요.' : '아직 녹화된 추억이 없어요. TV에서 녹화를 눌러 보세요.') + '</p>';
+    else {
+      m = list.filter(function (x) { return x.id === mem.sel; })[0] || list[0];
+      mem.sel = m.id;
+      var today = PT.mdKey(PT.now()), todayKey = PT.dateKey(PT.now());
+      var onThisDay = S.memories.filter(function (x) { return PT.mdKey(x.t) === today && PT.dateKey(x.t) !== todayKey; })[0];
+      body = '<div class="listview"><div class="lvhead" style="grid-template-columns:minmax(0,1fr) 54px 64px" aria-hidden="true"><span>이름</span><span>날짜</span><span>종류</span></div><ul class="plain">' + list.map(function (x) {
+        var on = x.id === m.id, xd = new Date(x.t);
+        return '<li><button class="row98' + (on ? ' sel' : '') + '" data-act="memPick" data-id="' + x.id + '" aria-pressed="' + on + '" aria-haspopup="dialog" style="display:grid;grid-template-columns:minmax(0,1fr) 54px 64px;padding:0"><span style="display:flex;align-items:center;gap:6px;padding-left:4px;white-space:nowrap;overflow:hidden">' + TAPEICO + esc(x.title) + (x.fav ? ' ' + X.star : '') + '</span><span class="num" style="padding-left:6px">' + (xd.getMonth() + 1) + '.' + PT.p2(xd.getDate()) + '</span><span style="padding-left:6px;white-space:nowrap;overflow:hidden">' + (x.auto ? '자동 녹화' : '직접 녹화') + '</span></button></li>';
+      }).join('') + '</ul></div>' +
+        (onThisDay ? '<div class="notice" style="margin-top:4px">' + TAPEICO + '<button class="row98" data-act="memPick" data-id="' + onThisDay.id + '" style="min-height:0;padding:0">오늘의 추억 · ' + new Date(onThisDay.t).getFullYear() + '년 같은 날 「' + esc(onThisDay.title) + '」</button></div>' : '') +
+        (mem.filterTape ? '<div class="btnrow" style="margin-top:4px"><button class="btn95" data-act="memClearFilter">T-' + esc(mem.filterTape) + '만 보는 중 · 전체 보기</button></div>' : '') +
+        '<p class="para small muted" style="margin:6px 4px 3px">추억을 누르면 미디어 플레이어로 다시 볼 수 있어요. 다시 봐도 지금 모모의 상태는 그대로예요.</p>';
+    }
+    var main = win({ title: 'C:\\포켓티비\\' + title, icon: '#E83A7A', cls: 'fill', menu: [['file', '파일'], ['view', '보기'], ['help', '도움말']],
+      body: '<div class="panel wscroll" style="padding:6px">' + body + '</div>',
+      status: [{ html: (mem.tab === 'list' || mem.tab === 'fav' ? list.length + '개 개체' : title) }, { w: 76, html: '전체 ' + S.memories.length }] });
+    var icons = iconRow([
+      { g: 'list', label: '목록', act: 'memTab', v: 'list', on: mem.tab === 'list' },
+      { g: 'star', label: '즐겨찾기', act: 'memTab', v: 'fav', on: mem.tab === 'fav' },
+      { g: 'cal', label: '월간', act: 'memTab', v: 'month', on: mem.tab === 'month' },
+      { g: 'chart', label: '연간', act: 'memTab', v: 'year', on: mem.tab === 'year' },
+      { g: 'mail', label: unread ? '편지 ●' : '편지', act: 'memTab', v: 'letters', on: mem.tab === 'letters' },
+      { g: 'play', label: '다시 보기', act: 'memPick', id: m ? m.id : '', dis: !m },
+      { g: 'pic', label: '이미지', act: 'memShare', id: m ? m.id : '', dis: !m }], '추억 메뉴');
+    return page('memories', main + icons + (m && mem.playOpen ? mem.player(m) : ''));
+  };
+  mem.playOpen = false;
+  mem.player = function (m) {
     var len = 12, f = mem.pos / len, dt = new Date(m.t);
     var stamp = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][dt.getMonth()] + '.' + PT.p2(dt.getDate()) + ' ' + dt.getFullYear();
-    var today = PT.mdKey(PT.now()), todayKey = PT.dateKey(PT.now());
-    var onThisDay = S.memories.filter(function (x) { return PT.mdKey(x.t) === today && PT.dateKey(x.t) !== todayKey; })[0];
-    var player = win({ title: '미디어 플레이어 - ' + esc(m.title), icon: '#E83A7A', menu: [['file', '파일'], ['view', '보기'], ['tape', '재생'], ['help', '도움말']], body:
+    return dlgPop({ title: '미디어 플레이어 - ' + esc(m.title), icon: '#E83A7A', closeAct: 'memClose', body:
       '<div class="screen memscreen" id="mem-screen">' + memScene(m, f) +
       '<div class="osd" style="position:absolute;left:8px;top:6px;font-size:13px">' + (mem.playing ? '▶ PLAY' : '❚❚ PAUSE') + '</div><div class="stamp" style="position:absolute;right:8px;bottom:4px;font-size:15px">' + stamp + '</div></div>' +
       '<div class="transport"><button class="btn95" data-act="memRew" aria-label="처음으로 되감기">◀◀</button><button class="btn95' + (mem.playing ? ' down' : '') + '" data-act="memPlay" aria-label="재생">▶</button><button class="btn95' + (!mem.playing ? ' down' : '') + '" data-act="memPause" aria-label="일시정지">❚❚</button>' +
@@ -472,15 +537,7 @@
       (mem.edit ? '<div class="wbody" style="padding:6px 2px"><div class="frow"><label for="mt">제목:</label><input id="mt" class="field" maxlength="20" value="' + esc(m.title) + '" data-ch="memTitle" data-id="' + m.id + '"></div><label class="small muted" for="mm">메모 · 그날의 기분이나 일상</label><textarea id="mm" class="input" maxlength="200" data-ch="memMemo" data-id="' + m.id + '">' + esc(m.memo) + '</textarea><div class="btnrow"><button class="btn95 focus" data-act="memEdit">확인</button></div></div>'
         : (m.memo ? '<p class="para pre small" style="padding:6px 4px 0">' + esc(m.memo) + '</p>' : '') +
           '<div class="btnrow" style="padding:6px 2px 2px"><button class="btn95' + (m.fav ? ' down' : '') + '" data-act="memFav" data-id="' + m.id + '" aria-pressed="' + m.fav + '">' + (m.fav ? X.star : X.starO) + ' 즐겨찾기</button><button class="btn95" data-act="memEdit">제목·메모...</button><button class="btn95" data-act="memShare" data-id="' + m.id + '">이미지로 저장</button></div>'),
-      status: [{ html: (mem.playing ? '재생 중' : '일시정지') + ' · ' + esc(m.how) }, { w: 96, html: 'T-' + esc(m.tape || '01') }] });
-    var rows = '<div class="listview"><div class="lvhead" style="grid-template-columns:minmax(0,1fr) 54px 64px" aria-hidden="true"><span>이름</span><span>날짜</span><span>종류</span></div><ul class="plain">' + list.map(function (x) {
-      var on = x.id === m.id, xd = new Date(x.t);
-      return '<li><button class="row98' + (on ? ' sel' : '') + '" data-act="memPick" data-id="' + x.id + '" aria-pressed="' + on + '" style="display:grid;grid-template-columns:minmax(0,1fr) 54px 64px;padding:0"><span style="display:flex;align-items:center;gap:6px;padding-left:4px;white-space:nowrap;overflow:hidden">' + TAPEICO + esc(x.title) + (x.fav ? ' ' + X.star : '') + '</span><span class="num" style="padding-left:6px">' + (xd.getMonth() + 1) + '.' + PT.p2(xd.getDate()) + '</span><span style="padding-left:6px;white-space:nowrap;overflow:hidden">' + (x.auto ? '자동 녹화' : '직접 녹화') + '</span></button></li>';
-    }).join('') + '</ul></div>' +
-      (onThisDay ? '<div class="notice" style="margin-top:4px">' + TAPEICO + '<button class="row98" data-act="memPick" data-id="' + onThisDay.id + '" style="min-height:0;padding:0">오늘의 추억 · ' + new Date(onThisDay.t).getFullYear() + '년 같은 날 「' + esc(onThisDay.title) + '」</button></div>' : '') +
-      (mem.filterTape ? '<div class="btnrow" style="margin-top:4px"><button class="btn95" data-act="memClearFilter">T-' + esc(mem.filterTape) + '만 보는 중 · 전체 보기</button></div>' : '') +
-      '<p class="para small muted" style="margin:6px 4px 3px">추억을 다시 봐도 지금 모모의 상태는 그대로예요.</p>';
-    return page('memories', player + listWin(rows));
+      status: [{ html: (mem.playing ? '재생 중' : '일시정지') + ' · ' + esc(m.how) }, { w: 76, html: 'T-' + esc(m.tape || '01') }] });
   };
   mem.monthly = function () {
     var S = PT.S, mk = mem.month || PT.monthKey(PT.now());
@@ -527,7 +584,7 @@
     st.style.setProperty('--sc', s.toFixed(4));
   };
   mem.tick = function () {
-    if (!mem.playing || (mem.tab !== 'list' && mem.tab !== 'fav') || mem.edit || document.querySelector('.pop')) return;
+    if (!mem.playOpen || !mem.playing || (mem.tab !== 'list' && mem.tab !== 'fav') || mem.edit || document.querySelector('.pop')) return;
     mem.pos = mem.pos >= 12 ? 0 : mem.pos + 1;
     if (document.getElementById('mem-screen')) PT.rerender();
   };
@@ -543,7 +600,7 @@
           return '<button class="btn95 pickcard' + (on ? ' down' : '') + '" data-act="pickChar" data-id="' + c.id + '" aria-pressed="' + on + '">' +
             '<span class="pickart">' + PT.charSprite({ id: c.id, state: 'idle', scale: 3, label: c.name + ' - ' + c.motif }) + '</span>' +
             '<span class="t15">' + c.name + '</span><span class="small accent">' + c.motif + '</span><span class="desc">' + c.desc + '</span></button>';
-        }).join('') + '</div></div>' }), true);
+        }).join('') + '</div></div>' }) + iconRow(SHORTCUTS(), '바로 가기'));
     }
   };
 
@@ -585,9 +642,18 @@
         grp('데이터', '<p class="para small">저장된 데이터는 이 브라우저에만 있어요.</p><div class="btnrow"><button class="btn95" data-act="export">백업 받기</button><button class="btn95" data-act="import">불러오기...</button><button class="btn95" data-act="resetAll">처음부터</button></div>') +
         (debug ? debugPanel() : '');
     }
-    return page('settings', win({ title: '포켓티비 등록 정보', icon: '#A6CAF0', btns: 'help', close: 'tv', cls: 'fill', body: '<div class="dlg">' +
-      tabstrip(tabs, st.tab, 'setTab') + '<div class="panel wscroll" role="tabpanel">' + body + '</div>' +
-      '<div class="btnrow" style="padding-top:10px"><button class="btn95 focus" data-go="tv">확인</button><button class="btn95" data-go="tv">취소</button><button class="btn95" data-act="apply">적용(A)</button></div></div>' }));
+    var tabName = tabs.filter(function (t) { return t[0] === st.tab; })[0][1];
+    return page('settings', win({ title: '포켓티비 등록 정보 - ' + tabName, icon: '#A6CAF0', btns: 'help', close: 'tv', cls: 'fill', body: '<div class="dlg">' +
+      '<div class="panel wscroll" role="tabpanel" aria-label="' + tabName + '">' + body + '</div>' +
+      '<div class="btnrow" style="padding-top:10px"><button class="btn95 focus" data-go="tv">확인</button><button class="btn95" data-go="tv">취소</button><button class="btn95" data-act="apply">적용(A)</button></div></div>' }) +
+      iconRow([
+        { g: 'clock', label: '생활 시간', act: 'setTab', v: 'life', on: st.tab === 'life' },
+        { g: 'monitor', label: '화면', act: 'setTab', v: 'screen', on: st.tab === 'screen' },
+        { g: 'antenna', label: '방송', act: 'setTab', v: 'tv', on: st.tab === 'tv' },
+        { g: 'face', label: '친구', act: 'setTab', v: 'friend', on: st.tab === 'friend' },
+        { g: 'gear', label: '기타', act: 'setTab', v: 'etc', on: st.tab === 'etc' },
+        { g: 'tv', label: '미니 TV', act: 'miniTV' },
+        { g: 'disk', label: '백업', act: 'export' }], '설정 메뉴'));
   };
 
   /* ════════ 상점 ════════ */
@@ -615,7 +681,7 @@
     return page('', win({ title: '모모 상점', icon: '#E83A7A', close: 'tv', cls: 'fill', body: '<div class="dlg">' +
       tabstrip(PT.SHOP_CATS, cat, 'shopCat') + '<div class="panel wscroll" style="padding:4px"><div class="listview">' + body + '</div></div>' +
       '<p class="para small muted" style="padding:8px 2px 0">기본 식사(먹이기)는 언제나 무료예요. 코인은 특별한 간식, 가구, 옷, 테이프에만 써요.</p></div>',
-      status: [{ html: '보유 코인' }, { w: 96, html: '<span id="coins2" class="num">' + S.coins + '</span> 코인' }] }));
+      status: [{ html: '보유 코인' }, { w: 96, html: '<span id="coins2" class="num">' + S.coins + '</span> 코인' }] }) + iconRow(SHORTCUTS(), '바로 가기'));
   };
 
   /* ════════ 성장 기록 ════════ */
@@ -636,7 +702,7 @@
           return '<div class="gauge"><span class="lbl" style="width:112px' + (lead ? ';font-weight:700' : '') + '">' + PT.TRAITS[k].name + '</span><div class="bar"><span class="fill' + (lead ? ' lead' : '') + '" style="width:' + pct + '%"></span></div><span class="val num" style="width:34px">' + pct + '%</span></div>';
         }).join('') + '<p class="para small muted">많이 한 활동에 따라 성격이 생기고, 성격에 따라 모모가 스스로 고르는 행동과 대사가 달라져요.</p>') +
         grp('기록', '<div class="small lh">쓰다듬기 ' + S.petTotal + '번 · 책 읽기 ' + (S.actCounts.read || 0) + '번 · 뜨개질 ' + (S.actCounts.knit || 0) + '번<br>테이프 완료 ' + Object.keys(S.tapeDone).reduce(function (a, k) { return a + S.tapeDone[k]; }, 0) + '번 · 추억 ' + S.memories.length + '개 · 편지 ' + S.letters.length + '통</div>') +
-        '</div>' }));
+        '</div>' }) + iconRow(SHORTCUTS(), '바로 가기'));
     }
   };
 })();

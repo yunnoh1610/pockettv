@@ -8,6 +8,7 @@
     /* 친구를 아직 안 골랐으면 TV 대신 고르기 화면 */
     if (!PT.S.character && ['tv', 'profile', 'shop'].indexOf(name) >= 0) name = 'charselect';
     if (name !== 'tv') PT.screens.tv.careOpen = false;
+    if (name !== cur) { PT.screens.library.propsOpen = false; PT.screens.memories.playOpen = false; }
     if (name === 'shop' && params && params.cat) PT.screens.shop.cat = params.cat;
     cur = name;
     if (location.hash.slice(1) !== name) history.replaceState(null, '', location.pathname + location.search + '#' + name);
@@ -87,8 +88,9 @@
     },
     dbgState: function (el) { PT.R.forceState = el.dataset.v; PT.screens.tv.spriteSig = null; PT.rerender(); },
     invite: function (el) { PT.answerInvite(el.dataset.v === '1'); PT.screens.tv.update(); },
-    libTab: function (el) { PT.screens.library.tab = el.dataset.v; PT.rerender(true); },
-    pickTape: function (el) { PT.screens.library.sel = el.dataset.id; PT.rerender(); },
+    libTab: function (el) { PT.screens.library.tab = el.dataset.v; PT.screens.library.propsOpen = false; PT.rerender(true); },
+    pickTape: function (el) { var L = PT.screens.library; L.sel = el.dataset.id; L.propsOpen = true; PT.rerender(); },
+    libProps: function () { var L = PT.screens.library; L.propsOpen = !L.propsOpen; if (L.tab !== 'shelf') { L.tab = 'shelf'; L.propsOpen = true; } PT.rerender(); },
     playTape: function (el) { var id = el.dataset.id; if (!(PT.S.vcr.tape === id && PT.S.vcr.mode !== 'stop')) PT.playTape(id, 'manual'); PT.go('tv'); },
     buyTape: function (el) {
       var t = PT.tapeById(el.dataset.id), pr = PT.price(t.unlock);
@@ -148,9 +150,10 @@
       PT.screens.library.tab = 'routine'; PT.go('library');
     },
     /* 추억 */
-    memTab: function (el) { var m = PT.screens.memories; m.tab = el.dataset.v; m.edit = false; PT.rerender(true); },
-    memPick: function (el) { var m = PT.screens.memories; m.sel = el.dataset.id; m.pos = 0; m.playing = true; m.edit = false; if (m.tab !== 'list' && m.tab !== 'fav') m.tab = 'list'; PT.rerender(); },
-    memOpen: function (el) { var m = PT.screens.memories; m.tab = 'list'; m.filterTape = null; m.sel = el.dataset.id; m.pos = 0; PT.rerender(true); },
+    memTab: function (el) { var m = PT.screens.memories; m.tab = el.dataset.v; m.edit = false; m.playOpen = false; PT.rerender(true); },
+    memClose: function () { var m = PT.screens.memories; m.playOpen = false; m.edit = false; PT.rerender(); },
+    memPick: function (el) { var m = PT.screens.memories; if (!el.dataset.id) return; m.sel = el.dataset.id; m.pos = 0; m.playing = true; m.edit = false; m.playOpen = true; if (m.tab !== 'list' && m.tab !== 'fav') m.tab = 'list'; PT.rerender(); },
+    memOpen: function (el) { var m = PT.screens.memories; m.tab = 'list'; m.filterTape = null; m.sel = el.dataset.id; m.pos = 0; m.playing = true; m.playOpen = true; PT.rerender(true); },
     memRew: function () { PT.screens.memories.pos = 0; PT.rerender(); },
     memPlay: function () { PT.screens.memories.playing = true; PT.rerender(); },
     memPause: function () { PT.screens.memories.playing = false; PT.rerender(); },
@@ -302,6 +305,7 @@
     var box = document.getElementById('popwin'); if (box) { box.classList.remove('show'); box.innerHTML = ''; }
   }
   PT.closePop = closePop;
+  PT.showTip = function (line) { showPop({ kind: 'say', title: '알림', off: true, ico: PT.ui.info, line: line, sec: 5 }); };
   function showPop(o) {
     var box = document.getElementById('popwin');
     if (!box || MINI) return;
