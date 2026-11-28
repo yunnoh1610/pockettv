@@ -29,6 +29,7 @@
     app.innerHTML = PT.nm(sc.render());
     var s2 = app.querySelector('.scroll'); if (s2) s2.scrollTop = top;
     if (sc.mount) sc.mount();
+    PT.updateStatbar();
     document.querySelectorAll('#mem-screen, .screen[data-fit]').forEach(function (el) { PT.fitStage(el); });
     applyTheme();
   };
@@ -86,6 +87,8 @@
     },
     /* 화면을 누르면 숨바꼭질 중엔 찾기, 평소엔 관찰 */
     screenTap: function () { if (PT.R.hide) { PT.findHidden(); PT.screens.tv.update(); } else A.careOpen(); },
+    /* 상단 상태 줄을 누르면 TV로 가서 돌보기 창을 연다 */
+    statCare: function () { if (cur !== 'tv') PT.go('tv'); var t = PT.screens.tv; t.careOpen = true; closePop(); t.drawCare(); t.drawCmds(); },
     careOpen: function () { var t = PT.screens.tv; t.careOpen = !t.careOpen; closePop(); t.drawCare(); t.drawCmds(); },
     popClose: function () { closePop(); },
     /* 친구 고르기: 카드를 누르면 고르기만, [확인]에서 이름과 함께 정함 */
@@ -532,6 +535,7 @@
       if (MINI || cur === 'tv') PT.screens.tv.update();
       else if (cur === 'memories') PT.screens.memories.tick();
       var c = document.getElementById('coins'); if (c) c.textContent = PT.S.coins;
+      PT.updateStatbar();
       var c2 = document.getElementById('coins2'); if (c2) c2.textContent = PT.S.coins;
       var ck = document.getElementById('tray-clock'); if (ck) { var d = new Date(PT.now()); ck.textContent = PT.p2(d.getHours()) + ':' + PT.p2(d.getMinutes()); }
       if (n % 5 === 0) PT.save();

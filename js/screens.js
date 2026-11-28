@@ -79,9 +79,27 @@
         var on = it[0] === cur;
         return '<a href="#' + it[0] + '" data-go="' + it[0] + '" class="btn95' + (on ? ' down' : '') + '"' + (on ? ' aria-current="page"' : '') + '>' + (it[0] === 'tv' ? '<span class="tvdot" aria-hidden="true"></span>' : '') + it[1] + '</a>';
       }).join('') +
-      '<button class="tray" data-go="shop" aria-label="코인 ' + PT.S.coins + ', 상점 열기">' + TRAYHEART + '<span id="coins" class="num">' + PT.S.coins + '</span><span id="tray-clock" class="num">' + PT.p2(d.getHours()) + ':' + PT.p2(d.getMinutes()) + '</span></button></nav>';
+      '<span class="tray" aria-label="시계"><span id="tray-clock" class="num">' + PT.p2(d.getHours()) + ':' + PT.p2(d.getMinutes()) + '</span></span></nav>';
   }
-  function page(cur, windows, center) { return PT.starsHTML() + '<div class="desk' + (center ? ' center' : '') + '">' + windows + '</div>' + taskbar(cur); }
+  /* 맨 위에 늘 떠 있는 상태 줄: 포만감 · 행복 · 에너지 · 코인 */
+  var GAUGES = [['full', '포만감'], ['happy', '행복'], ['energy', '에너지']];
+  function statbar() {
+    if (!PT.S.character) return '';
+    return '<div class="statbar" role="status" aria-label="' + esc(PT.charName()) + ' 상태">' + GAUGES.map(function (g) {
+      var v = Math.round(PT.clamp(PT.S.stats[g[0]]));
+      return '<button class="sb-cell" data-act="statCare" aria-label="' + g[1] + '"><span class="sb-top"><span>' + g[1] + '</span><b class="num" id="sbv-' + g[0] + '">' + v + '</b></span><span class="sb-track"><i id="sb-' + g[0] + '" style="width:' + v + '%"' + (v < 30 ? ' class="low"' : '') + '></i></span></button>';
+    }).join('') + '<button class="sb-cell sb-coin" data-go="shop" aria-label="코인, 상점 열기"><span class="sb-top"><span>코인</span></span><span class="sb-coinrow"><span class="coinico" aria-hidden="true"></span><b id="coins" class="num">' + PT.S.coins + '</b></span></button></div>';
+  }
+  PT.updateStatbar = function () {
+    var s = PT.S.stats;
+    GAUGES.forEach(function (g) {
+      var v = Math.round(PT.clamp(s[g[0]])), bar = document.getElementById('sb-' + g[0]), num = document.getElementById('sbv-' + g[0]);
+      if (!bar) return;
+      bar.style.width = v + '%'; bar.className = v < 30 ? 'low' : '';
+      num.textContent = v;
+    });
+  };
+  function page(cur, windows, center) { return PT.starsHTML() + statbar() + '<div class="desk' + (center ? ' center' : '') + '">' + windows + '</div>' + taskbar(cur); }
   function tabstrip(list, cur, act) {
     return '<div class="tabstrip" role="tablist">' + list.map(function (t) { return '<button role="tab" aria-selected="' + (t[0] === cur) + '" class="tab' + (t[0] === cur ? ' on' : '') + '" data-act="' + act + '" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
   }
