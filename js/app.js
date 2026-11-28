@@ -8,7 +8,7 @@
     /* 친구를 아직 안 골랐으면 TV 대신 고르기 화면 */
     if (!PT.S.character && ['tv', 'profile', 'shop'].indexOf(name) >= 0) name = 'charselect';
     if (name !== 'tv') PT.screens.tv.careOpen = false;
-    if (name !== cur) { PT.screens.library.propsOpen = false; PT.screens.memories.playOpen = false; }
+    if (name !== cur) { PT.screens.library.propsOpen = false; PT.screens.memories.playOpen = false; if (name === 'charselect') { PT.screens.charselect.sel = null; PT.screens.charselect.draft = null; } }
     if (name === 'shop' && params && params.cat) PT.screens.shop.cat = params.cat;
     cur = name;
     if (location.hash.slice(1) !== name) history.replaceState(null, '', location.pathname + location.search + '#' + name);
@@ -86,12 +86,24 @@
     screenTap: function () { if (PT.R.hide) { PT.findHidden(); PT.screens.tv.update(); } else A.careOpen(); },
     careOpen: function () { var t = PT.screens.tv; t.careOpen = !t.careOpen; closePop(); t.drawCare(); t.drawCmds(); },
     popClose: function () { closePop(); },
+    /* 친구 고르기: 카드를 누르면 고르기만, [확인]에서 이름과 함께 정함 */
     pickChar: function (el) {
-      var S = PT.S, first = !S.character, id = el.dataset.id;
-      S.character = id; PT.screens.tv.spriteSig = null;
-      PT.say('안녕! 나는 ' + PT.charName() + PT.josa(PT.charName(), '이야', '야') + '. ' + (first ? '앞으로 잘 부탁해.' : '이제 내가 같이 지낼게.'), 6);
-      PT.go('tv');
+      var c = PT.screens.charselect;
+      if (c.sel !== el.dataset.id) { c.sel = el.dataset.id; c.draft = null; }
+      PT.rerender();
+      var f = document.getElementById('csname'); if (f && matchMedia('(pointer:fine)').matches) f.focus();
     },
+    csReset: function () { var c = PT.screens.charselect; c.draft = ''; PT.rerender(); },
+    charOk: function () {
+      var S = PT.S, c = PT.screens.charselect, first = !S.character, id = c.sel || 'vidi', changed = S.character !== id;
+      if (c.draft != null) PT.setName(id, c.draft);
+      S.character = id; PT.screens.tv.spriteSig = null;
+      var n = PT.charName();
+      c.sel = null; c.draft = null;
+      PT.go('tv');
+      PT.say(first || changed ? '안녕! 나는 ' + n + PT.josa(n, '이야', '야') + '. ' + (first ? '앞으로 잘 부탁해.' : '이제 내가 같이 지낼게.') : n + PT.josa(n, '이', '') + '라고 불러 줘서 고마워!', 6);
+    },
+    charCancel: function () { var c = PT.screens.charselect; c.sel = null; c.draft = null; PT.go('settings'); },
     dbgState: function (el) { PT.R.forceState = el.dataset.v; PT.screens.tv.spriteSig = null; PT.rerender(); },
     invite: function (el) { PT.answerInvite(el.dataset.v === '1'); PT.screens.tv.update(); },
     libTab: function (el) { PT.screens.library.tab = el.dataset.v; PT.screens.library.propsOpen = false; PT.rerender(true); },
@@ -289,6 +301,11 @@
     memTitle: function (el) { memById(el.dataset.id).title = el.value || '제목 없는 추억'; return false; },
     memMemo: function (el) { memById(el.dataset.id).memo = el.value; return false; },
     lifeTime: function (el) { PT.S.life[PT.screens.settings.mode][el.dataset.k] = el.value; PT.R.nextActAt = 0; return false; },
+    csName: function (el) { PT.screens.charselect.draft = el.value; return false; },
+    myName: function (el, e) {
+      if (e && e.type === 'input') return false; /* 다 쓰고 나서(change) 저장 */
+      var n = PT.setName(PT.charId(), el.value); PT.screens.tv.spriteSig = null; PT.toast('이제 ' + n + PT.josa(n, '이', '') + '라고 불러요'); return true;
+    },
     bday: function (el) { var v = el.value.trim(); if (!v || /^\d{2}-\d{2}$/.test(v)) { PT.S.opts.bday = v; if (v) PT.toast('생일을 기억할게요: ' + v); } else PT.toast('MM-DD 형식으로 적어 주세요 (예: 03-14)'); return false; }
   };
 
@@ -352,7 +369,7 @@
   function onChange(e) {
     var el = e.target.closest('[data-ch]');
     if (!el || !CH[el.dataset.ch]) return;
-    var re = CH[el.dataset.ch](el);
+    var re = CH[el.dataset.ch](el, e);
     PT.save();
     if (re && e.type === 'change') PT.rerender();
   }

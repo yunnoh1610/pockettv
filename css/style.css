@@ -455,3 +455,13 @@ body.mini .screen { flex: 1; height: auto; }
 /* 캐릭터 말풍선: 사건 대사는 조금 더 크고 진하게 */
 .bubble { max-width: 200px; white-space: normal; word-break: keep-all; }
 .bubble.event { font-size: 12px; padding: 4px 8px; border-width: 2px; box-shadow: 3px 3px 0 rgba(0,0,0,.35); }
+
+/* 친구 고르기: 한 창에 다 들어가게 */
+.cs-body { flex: 1 1 auto; min-height: 0; gap: 6px; padding: 6px 8px; overflow: hidden; }
+.pickrow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.pickrow .pickcard { flex-direction: column; gap: 2px; padding: 4px 2px; height: auto; min-height: 0; }
+.pickrow .pickart { background: #ffe6f2; box-shadow: var(--sunken); padding: 2px; }
+.pickrow .pname { font-size: 12px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pickrow .pmotif { font-size: 10px; color: var(--ink2); font-weight: 400; white-space: nowrap; }
+.cs-desc { font-size: 11px; line-height: 1.4; padding: 4px 6px; }
+@media (max-height: 680px) { .pickrow .pickart svg { width: 40px; height: auto; } .cs-body > p.muted { display: none; } }

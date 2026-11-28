@@ -39,7 +39,18 @@
   /* ── 캐릭터 ── */
   PT.charId = function () { return (PT.S && PT.S.character) || 'vidi'; };
   PT.charMeta = function (id) { return PT.CHARACTERS.filter(function (c) { return c.id === (id || PT.charId()); })[0] || PT.CHARACTERS[0]; };
-  PT.charName = function (id) { return PT.charMeta(id).name; };
+  /* 사용자가 지은 이름이 있으면 그 이름, 없으면 기본 이름 */
+  PT.charName = function (id) {
+    var meta = PT.charMeta(id), names = (PT.S && PT.S.names) || {};
+    return names[meta.id] || meta.name;
+  };
+  PT.cleanName = function (v) { return String(v || '').replace(/[<>&"'`\\$]/g, '').replace(/\s+/g, ' ').trim().slice(0, 8); };
+  PT.setName = function (id, v) {
+    var S = PT.S, meta = PT.charMeta(id), n = PT.cleanName(v);
+    if (!S.names) S.names = {};
+    if (!n || n === meta.name) delete S.names[meta.id]; else S.names[meta.id] = n;
+    return PT.charName(id);
+  };
 
   /* 이름 바꾸기: 대사·문구의 "모모"를 고른 캐릭터 이름으로 (받침에 맞춰 조사도 바꿈) */
   PT.nm = function (s) {

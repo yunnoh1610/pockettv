@@ -606,18 +606,25 @@
   };
 
   /* ════════ 친구 고르기 ════════ */
-  PT.screens.charselect = {
-    render: function () {
-      var cur = PT.S.character;
-      return page('tv', win({ title: cur ? '친구 바꾸기' : '함께 지낼 친구 고르기', icon: '#FFE45A', btns: 'help', close: cur ? 'settings' : null, cls: 'fill', body: '<div class="wbody wscroll">' +
-        '<p class="para">' + (cur ? '친구를 바꿔도 함께한 날, 추억, 코인은 그대로 이어져요.' : '한 명을 골라 주세요. 나중에 설정에서 바꿀 수 있어요.') + '</p>' +
-        '<div class="pickgrid">' + PT.CHARACTERS.map(function (c) {
-          var on = c.id === cur;
-          return '<button class="btn95 pickcard' + (on ? ' down' : '') + '" data-act="pickChar" data-id="' + c.id + '" aria-pressed="' + on + '">' +
-            '<span class="pickart">' + PT.charSprite({ id: c.id, state: 'idle', scale: 3, label: c.name + ' - ' + c.motif }) + '</span>' +
-            '<span class="t15">' + c.name + '</span><span class="small accent">' + c.motif + '</span><span class="desc">' + c.desc + '</span></button>';
-        }).join('') + '</div></div>' }) + iconRow(SHORTCUTS(), '바로 가기'));
-    }
+  /* 친구 고르기: 네 명을 한 줄에, 고른 친구 설명 한 줄, 이름 짓기, 확인 — 스크롤 없이 한 창에 */
+  var cs = PT.screens.charselect = { sel: null, draft: null };
+  cs.render = function () {
+    var cur = PT.S.character;
+    if (!cs.sel) { cs.sel = cur || 'vidi'; cs.draft = null; }
+    var meta = PT.charMeta(cs.sel);
+    var nameVal = cs.draft != null ? cs.draft : ((PT.S.names || {})[cs.sel] || '');
+    return page('tv', win({ title: cur ? '친구 바꾸기' : '함께 지낼 친구 고르기', icon: '#FFE45A', btns: 'help', close: cur ? 'settings' : null, cls: 'fill', body: '<div class="wbody cs-body">' +
+      '<p class="para small">' + (cur ? '친구를 바꿔도 함께한 날, 추억, 코인은 그대로 이어져요.' : '함께 지낼 친구를 고르고 이름을 지어 주세요.') + '</p>' +
+      '<div class="pickrow" role="radiogroup" aria-label="친구">' + PT.CHARACTERS.map(function (c) {
+        var on = c.id === cs.sel;
+        return '<button class="btn95 pickcard' + (on ? ' down' : '') + '" role="radio" aria-checked="' + on + '" data-act="pickChar" data-id="' + c.id + '">' +
+          '<span class="pickart">' + PT.charSprite({ id: c.id, state: on ? 'happy' : 'idle', scale: 2, label: false }) + '</span>' +
+          '<span class="pname">' + esc(PT.charName(c.id)) + '</span><span class="pmotif">' + c.motif + '</span></button>';
+      }).join('') + '</div>' +
+      '<div class="notice cs-desc">' + esc(meta.motif) + ' · ' + esc(meta.desc) + '</div>' +
+      '<div class="frow"><label for="csname"><u>이</u>름(N):</label><input id="csname" class="field" maxlength="8" value="' + esc(nameVal) + '" placeholder="' + esc(meta.name) + '" data-ch="csName" autocomplete="off"><button class="btn95" data-act="csReset" style="flex:none">기본 이름</button></div>' +
+      '<p class="para small muted">비워 두면 ‘' + esc(meta.name) + '’로 불러요. 최대 8글자.</p>' +
+      '</div><div class="dlgfoot"><div class="btnrow"><button class="btn95 focus" data-act="charOk">확인</button>' + (cur ? '<button class="btn95" data-act="charCancel">취소</button>' : '') + '</div></div>' }) + iconRow(SHORTCUTS(), '바로 가기'));
   };
 
   /* 개발용: 상태 강제 전환과 4캐릭터 × 6상태 갤러리 (?debug=1) */
@@ -651,7 +658,8 @@
     } else if (st.tab === 'tv') {
       body = grp('특별 방송과 녹화', chk('랜덤 특별 방송', '날씨 뉴스, 요리 교실, 홈쇼핑이 가끔 나와요', O.bc, 'opt', 'bc') + chk('심야 라디오', '밤 11시 ~ 새벽 2시', O.radio, 'opt', 'radio') + chk('기념일 자동 녹화', '특별한 날을 저절로 남겨요', O.auto, 'opt', 'auto') + chk('테이프가 끝나면 알림', '테이프 시작·종료, 추억 녹화를 알려줘요', O.notify, 'opt', 'notify') + chk('실제 날씨 연동', '위치로 날씨를 받아 비가 오면 비 오는 날 테이프', O.weather, 'opt', 'weather'));
     } else if (st.tab === 'friend') {
-      body = grp('함께 지내는 친구', '<div class="between"><span class="tools"><span class="portrait-sm">' + PT.charSprite({ scale: 2, label: false }) + '</span><span class="stack"><span class="t15">' + PT.charName() + '</span><span class="small muted">' + PT.charMeta().motif + '</span></span></span><button class="btn95" data-go="charselect">친구 바꾸기...</button></div>') +
+      body = grp('함께 지내는 친구', '<div class="between"><span class="tools"><span class="portrait-sm">' + PT.charSprite({ scale: 2, label: false }) + '</span><span class="stack"><span class="t15">' + esc(PT.charName()) + '</span><span class="small muted">' + PT.charMeta().motif + '</span></span></span><button class="btn95" data-go="charselect">친구 바꾸기...</button></div>' +
+        '<div class="frow"><label for="myname">이름:</label><input id="myname" class="field" maxlength="8" value="' + esc((PT.S.names || {})[PT.charId()] || '') + '" placeholder="' + esc(PT.charMeta().name) + '" data-ch="myName" autocomplete="off"></div><span class="small muted">비워 두면 기본 이름 ‘' + esc(PT.charMeta().name) + '’</span>') +
         grp('생일', '<div class="frow"><label for="bday">내 생일:</label><input id="bday" class="field" maxlength="5" placeholder="MM-DD" value="' + esc(O.bday) + '" data-ch="bday" style="flex:none;width:90px"></div><span class="small muted">그날 모모가 축하해 줘요</span>');
     } else {
       body = grp('미니 TV', '<p class="para small">작은 창으로 띄워 두고 일하면서 모모를 볼 수 있어요. 창을 닫아도 모모의 하루는 계속 흘러가요.</p><div class="btnrow"><button class="btn95" data-act="miniTV">미니 TV 창 열기</button></div>') +
