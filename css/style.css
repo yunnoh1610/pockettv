@@ -406,3 +406,7 @@ body.mini .screen { flex: 1; height: auto; }
 .gaugebox .gauge .bar span { width: auto; flex: 1 1 0; }
 .gaugebox > .small { flex-basis: 100%; }
 .carewin .saybody { gap: 6px; padding: 8px; }
+
+/* 앱처럼: 화면을 누를 때 글자가 선택되거나 회색으로 칠해지지 않게 (입력칸은 그대로) */
+.device { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+.device input, .device textarea, .device select, .device .notepad { -webkit-user-select: text; user-select: text; }

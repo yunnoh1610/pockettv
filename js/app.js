@@ -1,6 +1,6 @@
 /* 포켓티비 — 라우터, 버튼 동작, 배경 소리, 메인 루프 */
 (function () {
-  var app, cur = 'tv';
+  var app, cur = '';
   var MINI = /mini=1/.test(location.search);
 
   PT.go = function (name, params) {
@@ -12,7 +12,9 @@
     cur = name;
     if (location.hash.slice(1) !== name) history.replaceState(null, '', location.pathname + location.search + '#' + name);
     PT.rerender(true);
+    if (name === 'tv' && heldPop) { var hp = heldPop; heldPop = null; setTimeout(function () { PT.onEvent(hp[0], hp[1]); }, 400); }
   };
+  var heldPop = null;
   PT.rerender = function (fresh) {
     var sc = PT.screens[cur];
     var scroller = app.querySelector('.scroll'), top = scroller && !fresh ? scroller.scrollTop : 0;
@@ -318,6 +320,11 @@
   }
   PT.onEvent = function (type, d) {
     var tvs = PT.screens.tv, name = PT.charName();
+    /* 시작 화면을 먼저 보여 주고, 알림은 TV 화면에 들어간 다음에 띄움 (더 중요한 것 하나만 기억) */
+    if (cur === 'intro' || cur === 'charselect' || !cur) {
+      if (!heldPop || (POP_LEVEL[type] || 1) >= (POP_LEVEL[heldPop[0]] || 1)) heldPop = [type, d];
+      return;
+    }
     /* 돌보기 창이 열려 있으면 대사는 그 창 안에 보이므로 따로 띄우지 않음 */
     if (tvs.careOpen && cur === 'tv' && type !== 'sick') return;
     if (type === 'say') showPop({ kind: 'say', title: name, line: d.line, sec: Math.max(3, Math.min(8, d.sec || 4)) });
@@ -422,9 +429,8 @@
     if (MINI) { renderMini(); applyTheme(); }
     else {
       var h = location.hash.slice(1);
-      var first = !sessionStorage.getItem('pockettv.seen');
-      sessionStorage.setItem('pockettv.seen', '1');
-      PT.go(first && PT.S.opts.intro ? 'intro' : !PT.S.character ? 'charselect' : (PT.screens[h] ? h : 'tv'));
+      /* 앱을 열 때마다 시작 마법사가 첫 화면 (설정에서 끌 수 있음) */
+      PT.go(PT.S.opts.intro || !PT.S.character ? 'intro' : (PT.screens[h] ? h : 'tv'));
     }
     var last = Date.now(), n = 0;
     setInterval(function () {

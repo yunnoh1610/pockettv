@@ -3,7 +3,7 @@
   "short_name": "포켓티비",
   "description": "테이프를 넣으면 작은 친구의 하루가 시작되는 레트로 VHS 육성 앱",
   "lang": "ko",
-  "start_url": "./#tv",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

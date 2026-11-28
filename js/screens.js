@@ -119,7 +119,7 @@
             : '<p class="para">먼저 함께 지낼 친구를 한 명 골라 주세요.</p><p class="para">비디, 브라운, 플로피, 리모가 기다리고 있어요.</p><p class="para muted">계속하려면 [다음 &gt;]을 누르세요.</p>') +
           '</div></div><div class="sep" style="margin:0 4px"></div>' +
           '<div class="btnrow" style="padding:10px 6px 6px"><button class="btn95" data-go="library">&lt; 테이프</button><button class="btn95 focus" data-go="' + (has ? 'tv' : 'charselect') + '">' + (has ? '시작 &gt;' : '다음 &gt;') + '</button><button class="btn95" data-go="settings" style="min-width:64px">설정</button></div>' }) +
-        win({ title: '알림', off: true, btns: 'close', cls: 'indent-l', body: '<div style="display:flex;gap:10px;align-items:center;padding:10px 8px;font-size:12px;line-height:1.5">' + INFO + '이 화면은 처음 실행할 때와 테이프를 꺼냈을 때만 나와요.</div>' }),
+        win({ title: '알림', off: true, btns: 'close', cls: 'indent-l', body: '<div style="display:flex;gap:10px;align-items:center;padding:10px 8px;font-size:12px;line-height:1.5">' + INFO + '앱을 열 때와 테이프를 꺼냈을 때 나와요. 설정 → 화면에서 끌 수 있어요.</div>' }),
         true);
     }
   };
@@ -574,7 +574,7 @@
         }).join(''));
     } else if (st.tab === 'screen') {
       body = '<div class="sunk" style="height:110px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#7C6CD6,#E2C0F2)"><div class="win" style="width:150px"><div class="tbar" style="height:14px;font-size:9px"><span>미리 보기</span></div><div style="height:52px;margin-top:2px;background:#FFD6EC;box-shadow:inset 1px 1px #808080;display:flex;align-items:flex-end;justify-content:center">' + PT.charSprite({ scale: 1, label: false }) + '</div></div></div>' +
-        grp('화면', chk('바탕화면에 반짝이는 별', '', O.dots, 'opt', 'dots') + chk('파란 시작 화면 보기 (첫 실행·테이프 꺼낼 때)', '', O.intro, 'opt', 'intro') + chk('버튼 효과음', '', O.beep, 'opt', 'beep') + chk('배경 소리', '테이프마다 빗소리·새소리 같은 환경음', O.sound, 'opt', 'sound'));
+        grp('화면', chk('바탕화면에 반짝이는 별', '', O.dots, 'opt', 'dots') + chk('시작 마법사 보기', '앱을 열 때와 테이프를 꺼냈을 때', O.intro, 'opt', 'intro') + chk('버튼 효과음', '', O.beep, 'opt', 'beep') + chk('배경 소리', '테이프마다 빗소리·새소리 같은 환경음', O.sound, 'opt', 'sound'));
     } else if (st.tab === 'tv') {
       body = grp('특별 방송과 녹화', chk('랜덤 특별 방송', '날씨 뉴스, 요리 교실, 홈쇼핑이 가끔 나와요', O.bc, 'opt', 'bc') + chk('심야 라디오', '밤 11시 ~ 새벽 2시', O.radio, 'opt', 'radio') + chk('기념일 자동 녹화', '특별한 날을 저절로 남겨요', O.auto, 'opt', 'auto') + chk('테이프가 끝나면 알림', '테이프 시작·종료, 추억 녹화를 알려줘요', O.notify, 'opt', 'notify') + chk('실제 날씨 연동', '위치로 날씨를 받아 비가 오면 비 오는 날 테이프', O.weather, 'opt', 'weather'));
     } else if (st.tab === 'friend') {
