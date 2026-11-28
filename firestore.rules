@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 로그인한 본인만 자기 저장 문서(saves/{본인 uid})를 읽고 쓸 수 있다
+    match /saves/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if request.auth != null && request.auth.uid == uid
+                   && request.resource.data.data is string
+                   && request.resource.data.data.size() < 900000;
+    }
+  }
+}

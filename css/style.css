@@ -496,3 +496,10 @@ body.mini .screen { flex: 1; height: auto; }
 /* 휴대폰: 두 번 눌러 확대·누를 때 확대 막기 (앱처럼 고정) */
 html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; }
 .device, .device * { touch-action: manipulation; }
+
+/* 클라우드 기록 비교 */
+.cmp { width: 100%; border-collapse: collapse; background: #fff; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff; font-size: 12px; }
+.cmp th, .cmp td { padding: 3px 6px; text-align: left; border-bottom: 1px solid #E0E0E0; }
+.cmp th { background: #C0C0C0; font-weight: 400; }
+.cmp td:first-child { color: #555; white-space: nowrap; }
+.cloud-err { color: #A00000; }

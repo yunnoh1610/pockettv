@@ -224,6 +224,11 @@
       };
       inp.click();
     },
+    cloudLogin: function () { PT.cloud.login(); },
+    cloudLogout: function () { PT.cloud.logout(); PT.toast('로그아웃했어요. 이제 이 기기에만 저장돼요'); PT.rerender(); },
+    cloudSync: function () { PT.cloud.syncNow(); },
+    cloudUse: function (el) { PT.cloud.choose(el.dataset.k); },
+    cloudCancel: function () { PT.cloud.logout(); PT.rerender(); },
     resetAll: function () { if (confirm('모모와의 모든 기록이 지워져요. 정말 처음부터 시작할까요?')) PT.reset(); },
     dbg: function (el) {
       var v = el.dataset.v, S = PT.S;
@@ -500,6 +505,14 @@
     PT.checkUnlocks();
     if (PT.S.opts.weather) PT.fetchWeather();
     PT.setAct(PT.chooseAct());
+    /* 브라우저가 저장 공간이 부족할 때 이 앱 데이터를 지우지 않게 요청 */
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+    if (!MINI) {
+      PT.cloud.onChange = function () { if (cur === 'settings') PT.rerender(); };
+      PT.cloud.onApply = function () { PT.setAct(PT.chooseAct()); PT.rerender(true); };
+      PT.cloud.onAsk = function () { PT.ui.animNext = true; PT.screens.settings.tab = 'etc'; if (cur === 'settings') PT.rerender(); else PT.go('settings'); };
+      PT.cloud.init();
+    }
     PT.R.nextActAt = PT.now() + 8000;
     document.addEventListener('click', onClick);
     document.addEventListener('change', onChange);

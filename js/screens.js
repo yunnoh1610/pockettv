@@ -700,7 +700,8 @@
         grp('생일', '<div class="frow"><label for="bday">내 생일:</label><input id="bday" class="field" maxlength="5" placeholder="MM-DD" value="' + esc(O.bday) + '" data-ch="bday" style="flex:none;width:90px"></div><span class="small muted">그날 모모가 축하해 줘요</span>');
     } else {
       body = grp('미니 TV', '<p class="para small">작은 창으로 띄워 두고 일하면서 모모를 볼 수 있어요. 창을 닫아도 모모의 하루는 계속 흘러가요.</p><div class="btnrow"><button class="btn95" data-act="miniTV">미니 TV 창 열기</button></div>') +
-        grp('데이터', '<p class="para small">저장된 데이터는 이 브라우저에만 있어요.</p><div class="btnrow"><button class="btn95" data-act="export">백업 받기</button><button class="btn95" data-act="import">불러오기...</button><button class="btn95" data-act="resetAll">처음부터</button></div>') +
+        cloudGroup() +
+        grp('데이터', '<p class="para small">' + (PT.cloud.status === 'in' ? '클라우드 저장과 별개로 파일로도 받아 둘 수 있어요.' : '저장된 데이터는 이 브라우저에만 있어요.') + '</p><div class="btnrow"><button class="btn95" data-act="export">백업 받기</button><button class="btn95" data-act="import">불러오기...</button><button class="btn95" data-act="resetAll">처음부터</button></div>') +
         (debug ? debugPanel() : '');
     }
     var tabName = tabs.filter(function (t) { return t[0] === st.tab; })[0][1];
@@ -715,8 +716,33 @@
         { g: 'gear', label: '기타', act: 'setTab', v: 'etc', on: st.tab === 'etc' },
         { g: 'tv', label: '미니 TV', act: 'miniTV' },
         { g: 'disk', label: '백업', act: 'export' },
-        { g: 'tv', label: 'TV', go: 'tv' }], '설정 메뉴'));
+        { g: 'tv', label: 'TV', go: 'tv' }], '설정 메뉴') + (PT.cloud.ask ? cloudAsk() : ''));
   };
+
+  /* 클라우드 저장: 로그인 상태와 마지막 동기화 시각 */
+  function cloudGroup() {
+    var C = PT.cloud, body;
+    if (C.status === 'off') return '';
+    if (C.status === 'loading') body = '<p class="para small">클라우드에 연결하는 중이에요...</p>';
+    else if (C.status === 'out') body = '<p class="para small">구글 계정으로 로그인하면 휴대폰과 컴퓨터에서 같은 친구를 이어서 키울 수 있어요.</p><div class="btnrow"><button class="btn95" data-act="cloudLogin">구글로 로그인</button></div>';
+    else {
+      var d = new Date(C.lastSync);
+      var when = C.busy ? '기록을 맞춰 보는 중...' : C.lastSync ? '마지막 동기화: ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + PT.p2(d.getHours()) + ':' + PT.p2(d.getMinutes()) : '아직 동기화 전이에요';
+      body = '<p class="para small">' + esc(C.email) + '<br>' + when + '</p><div class="btnrow"><button class="btn95" data-act="cloudSync">지금 동기화</button><button class="btn95" data-act="cloudLogout">로그아웃</button></div>';
+    }
+    if (C.err) body += '<p class="para small cloud-err">' + esc(C.err) + '</p>';
+    return grp('클라우드 저장', body);
+  }
+  /* 처음 로그인한 기기에 이미 기록이 있으면 어느 쪽을 쓸지 고른다 */
+  function cloudAsk() {
+    var a = PT.cloud.ask, L = a.local, Cl = a.cloud;
+    function t(ms) { var d = new Date(ms); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + PT.p2(d.getHours()) + ':' + PT.p2(d.getMinutes()); }
+    var rows = [['친구', esc(L.name), esc(Cl.name)], ['함께한 날', L.days + '일', Cl.days + '일'], ['추억', L.mem + '개', Cl.mem + '개'], ['코인', L.coins, Cl.coins], ['마지막 저장', t(L.at), t(Cl.at)]];
+    return dlgPop({ title: '어느 기록을 쓸까요?', icon: '#A6CAF0', closeAct: 'cloudCancel', body: '<div class="wbody" style="padding:10px 8px 8px;font-size:12px">' +
+      '<p class="para small">이 기기와 클라우드에 서로 다른 기록이 있어요. 고르지 않은 쪽 기록은 사라져요.</p>' +
+      '<table class="cmp"><tr><th></th><th>이 기기</th><th>클라우드</th></tr>' + rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('') + '</table>' +
+      '<div class="btnrow" style="padding-top:10px"><button class="btn95 focus" data-act="cloudUse" data-k="cloud">클라우드 기록</button><button class="btn95" data-act="cloudUse" data-k="local">이 기기 기록</button></div></div>' });
+  }
 
   /* ════════ 상점 ════════ */
 
