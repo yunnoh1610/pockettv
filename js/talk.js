@@ -87,7 +87,9 @@
     if (!PT.FIREBASE) { setTimeout(function () { reply(PT.nm(PT.talkLine())); }, 600); return; }
     load().then(function () { return ask(text); }).then(reply).catch(function (e) {
       console.warn('talk', e);
-      T.err = why(e);
+      /* 원인을 알 수 있게 짧은 오류 코드도 함께 */
+      var code = String((e && (e.code || e.name)) || '') + ' ' + String((e && e.message) || e || '').replace(/^.*?\(([^)]+)\)\.?\s*$/, '$1').slice(0, 60);
+      T.err = why(e) + ' [' + code.trim() + ']';
       reply(PT.nm(PT.talkLine()));
     });
   };
