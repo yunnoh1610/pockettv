@@ -4,7 +4,7 @@
   var BASE = 'https://www.gstatic.com/firebasejs/13.4.0/';
   /* 앞에서부터 써 보고, 없는 모델이면 다음 것으로 */
   var MODELS = ['gemini-3.5-flash-lite', 'gemini-3-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
-  var RECAPTCHA = '6LfTxzcuAAAAANy4pe_YnFKtpYWGzTwLsY2HDsGy'; /* reCAPTCHA v3 사이트 키 (공개 값) */
+  var RECAPTCHA = '6LfTxzcuAAAAANy4pe_YnFKtpYWGzTwLsY2HDsGy'; /* reCAPTCHA Enterprise 키 ID (공개 값) */
   var DAILY = 60; /* 하루 대화 수 제한 (무료 한도 보호) */
   var T = PT.talk = { busy: false, err: '' };
   var ai = null, mi = 0, loading = null;
@@ -14,8 +14,8 @@
     if (loading) return loading;
     loading = Promise.all([import(BASE + 'firebase-app.js'), import(BASE + 'firebase-ai.js'), import(BASE + 'firebase-app-check.js')]).then(function (m) {
       var app = m[0].initializeApp(PT.FIREBASE, 'pt-talk');
-      /* App Check: 이 앱에서 온 요청만 AI를 쓸 수 있게 (reCAPTCHA v3, 등록 도메인 yunnoh1610.github.io) */
-      m[2].initializeAppCheck(app, { provider: new m[2].ReCaptchaV3Provider(RECAPTCHA), isTokenAutoRefreshEnabled: true });
+      /* App Check: 이 앱에서 온 요청만 AI를 쓸 수 있게 (reCAPTCHA Enterprise, 등록 도메인 yunnoh1610.github.io) */
+      m[2].initializeAppCheck(app, { provider: new m[2].ReCaptchaEnterpriseProvider(RECAPTCHA), isTokenAutoRefreshEnabled: true });
       ai = { mod: m[1], inst: m[1].getAI(app, { backend: new m[1].GoogleAIBackend() }) };
     });
     loading.catch(function () { loading = null; });
