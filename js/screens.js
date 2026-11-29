@@ -384,10 +384,8 @@
     tv.bubble();
     /* 상태.txt */
     var st = S.stats;
-    if ($('tv-gauges')) $('tv-gauges').innerHTML = [['포만감', st.full], ['행복', st.happy], ['에너지', st.energy]].map(function (x) {
-      var segs = ''; for (var k = 0; k < 12; k++) segs += '<span style="background:' + (k < Math.round(x[1] / 100 * 12) ? '#0A246A' : 'transparent') + '"></span>';
-      return '<div class="gauge"><span class="lbl">' + x[0] + '</span><div class="bar">' + segs + '</div><span class="val num">' + Math.round(x[1]) + '</span></div>';
-    }).join('') + '<div class="small muted" style="display:flex;justify-content:space-between"><span>' + esc(label) + '</span><span class="num">D+' + PT.daysTogether() + '</span></div>';
+    /* 수치 막대는 맨 위 상태 줄에 있으니 여기는 한 줄 요약만 */
+    if ($('tv-gauges')) $('tv-gauges').innerHTML = '<div class="small" style="display:flex;justify-content:space-between"><span>' + esc(label) + '</span><span class="num muted">함께한 지 ' + PT.daysTogether() + '일</span></div>';
     var sig2 = tv.sig();
     if (sig2 !== tv.cmdSig) tv.drawCmds();
   };
