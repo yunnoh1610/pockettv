@@ -236,7 +236,7 @@ PT.CARE_PAGES = [
 PT.CARE = {
   feed:  { label: '먹이기', icon: 'feed' }, clean: { label: '청소하기', icon: 'broom' },
   sleep: { label: '불 끄기', icon: 'moon' }, repair: { label: '수리하기', icon: 'wrench' }, rec: { label: '녹화', icon: 'rec' },
-  pet: { label: '쓰담', icon: 'heart' }, hug: { label: '안기', icon: 'hug' }, ball: { label: '공놀이', icon: 'ball' },
+  pet: { label: '쓰다듬기', icon: 'heart' }, hug: { label: '안기', icon: 'hug' }, ball: { label: '공놀이', icon: 'ball' },
   talk: { label: '말걸기', icon: 'talk' }, hide: { label: '숨바꼭질', icon: 'eye' },
   snack: { label: '간식', icon: 'candy' }, wash: { label: '씻기', icon: 'drop' }, dress: { label: '옷', icon: 'shirt' },
   music: { label: '음악', icon: 'note' }, tea: { label: '차', icon: 'cup' }, look: { label: '관찰', icon: 'look' }

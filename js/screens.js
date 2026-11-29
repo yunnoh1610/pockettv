@@ -27,6 +27,12 @@
   function dico(rects) { return svg(34, 34, 9, 9, [[0, 0, 9, 9, '#FFB8F0'], [0, 0, 9, 1, '#FFFFFF']].concat(rects)); }
   var V = '#7A3FC8', RD = '#E83A7A';
   PT.DICON = {
+    feed: dico([[3, 2, 3, 1, '#FFFFFF'], [2, 3, 5, 1, '#FFFFFF'], [4, 2, 1, 1, '#E0E0E0'], [1, 4, 7, 1, '#C0602A'], [2, 5, 5, 1, '#C0602A'], [3, 6, 3, 1, '#8A3E14']]),
+    clean: dico([[4, 1, 1, 4, '#8A5A2B'], [3, 5, 3, 1, '#C0602A'], [2, 6, 5, 2, '#E8B93C'], [3, 7, 1, 1, '#C08A1C'], [5, 7, 1, 1, '#C08A1C']]),
+    sleep: dico([[3, 1, 3, 1, '#E8B93C'], [2, 2, 2, 1, '#E8B93C'], [1, 3, 2, 3, '#E8B93C'], [2, 6, 2, 1, '#E8B93C'], [3, 7, 3, 1, '#E8B93C'], [6, 2, 1, 1, V], [7, 4, 1, 1, V]]),
+    repair: dico([[5, 1, 1, 3, '#5A5A6A'], [7, 1, 1, 3, '#5A5A6A'], [6, 3, 1, 1, '#5A5A6A'], [5, 4, 2, 1, '#5A5A6A'], [4, 5, 2, 1, '#5A5A6A'], [3, 6, 2, 1, '#5A5A6A'], [2, 7, 2, 1, '#5A5A6A']]),
+    ball: dico([[3, 1, 3, 1, RD], [2, 2, 5, 1, RD], [1, 3, 7, 1, RD], [1, 4, 7, 1, '#1A1A2A'], [1, 5, 7, 1, '#FFFFFF'], [2, 6, 5, 1, '#FFFFFF'], [3, 7, 3, 1, '#FFFFFF'], [4, 4, 1, 1, '#FFFFFF']]),
+    more: dico([[1, 4, 1, 1, V], [4, 4, 1, 1, V], [7, 4, 1, 1, V]]),
     rew: dico([[1, 4, 1, 1, V], [2, 3, 1, 3, V], [3, 2, 1, 5, V], [4, 4, 1, 1, V], [5, 3, 1, 3, V], [6, 2, 1, 5, V]]),
     play: dico([[3, 2, 1, 5, V], [4, 3, 1, 3, V], [5, 4, 1, 1, V]]),
     pause: dico([[2, 2, 2, 5, V], [5, 2, 2, 5, V]]),
@@ -137,7 +143,7 @@
     tape: function () {
       var v = PT.S.vcr;
       return [['재생', 'vhs', 'play', v.mode === 'play'], ['멈춤', 'vhs', 'pause', v.mode === 'pause'], ['정지', 'vhs', 'stop', v.mode === 'stop'], ['-'],
-        ['빨리감기 (다음 장면)', 'vhs', 'ff', false, PT.curTape().mode !== 'story'], ['반복 재생', 'vhs', 'repeat', v.repeat], ['이어보기', 'vhs', 'resume', false, !v.resume], ['-'], ['테이프 선반...', 'go', 'library']];
+        ['빨리감기 (다음 장면)', 'vhs', 'ff', false, PT.curTape().mode !== 'story'], ['반복 재생', 'vhs', 'repeat', v.repeat], ['이어보기', 'vhs', 'resume', false, !v.resume], ['-'], ['되감기 (추억 보기)', 'vhs', 'rew'], ['꺼내기', 'vhs', 'eject'], ['테이프 선반...', 'go', 'library']];
     },
     view: function () { return [['관찰하기', 'care', 'look'], ['성장 기록...', 'go', 'profile'], ['상점...', 'go', 'shop'], ['-'], ['미니 TV 창', 'miniTV', '']]; },
     help: function () { return [['사용 방법 보기', 'tour', ''], ['포켓티비 정보', 'about', '']]; },
@@ -199,13 +205,17 @@
   var SB = '<div class="sb" aria-hidden="true"><span class="sbb">' + svg(7, 4, 7, 4, [[3, 0, 1, 1], [2, 1, 3, 1], [1, 2, 5, 1], [0, 3, 7, 1]]) + '</span><span style="flex:1;position:relative"><span class="sbb" style="position:absolute;left:0;right:0;top:30px;height:60px"></span></span><span class="sbb">' + svg(7, 4, 7, 4, [[0, 0, 7, 1], [1, 1, 5, 1], [2, 2, 3, 1], [3, 3, 1, 1]]) + '</span></div>';
   tv.render = function () {
     tv.room = null;
-    var vk = [['rew', '되감기'], ['play', '재생'], ['pause', '멈춤'], ['stop', '정지'], ['rec', '녹화'], ['eject', '꺼내기'], ['care', '돌보기']];
     return page('tv',
       win({ titleId: 'tv-wtitle', title: '', icon: '#FFE45A', label: '재생 중인 영상', cls: 'fill tvplayer', menu: [['file', '파일'], ['tape', '테이프'], ['view', '보기'], ['help', '도움말']],
         body: '<div class="screen-row">' + PT.tvScreenHTML() + SB + '</div>',
         status: [{ id: 'tv-status', html: '' }, { id: 'tv-counter', w: 74, html: '' }] }) +
-      '<section class="iconrow" aria-label="비디오 컨트롤" id="tv-icons">' + vk.map(function (k) { return '<button class="dicon" data-act="' + (k[0] === 'care' ? 'careOpen' : 'vhs') + '" data-k="' + k[0] + '" aria-label="' + k[1] + '"' + (k[0] === 'care' ? ' aria-haspopup="dialog"' : '') + '><span class="ico">' + PT.DICON[k[0]] + '</span>' + k[1] + '</button>'; }).join('') +
-      '<button class="dicon" data-go="library" aria-label="테이프 선반"><span class="ico">' + PT.DICON.tape + '</span>테이프</button></section>' +
+      '<section class="iconrow" aria-label="돌보기" id="tv-icons">' +
+      [['feed', '먹이기'], ['clean', '청소하기'], ['sleep', '불 끄기'], ['repair', '수리하기'], ['ball', '놀아주기']].map(function (k) {
+        return '<button class="dicon" data-act="care" data-k="' + k[0] + '"><span class="ico">' + PT.DICON[k[0]] + '</span><span class="dl">' + k[1] + '</span></button>';
+      }).join('') +
+      '<button class="dicon" data-act="vhs" data-k="rec"><span class="ico">' + PT.DICON.rec + '</span>녹화</button>' +
+      '<button class="dicon" data-go="library"><span class="ico">' + PT.DICON.tape + '</span>테이프</button>' +
+      '<button class="dicon" data-act="careOpen" data-k="care" aria-haspopup="dialog"><span class="ico">' + PT.DICON.more + '</span>더 보기</button></section>' +
       '<div id="tv-carepop"></div>');
   };
   /* 돌보기 팝업: 화면을 누르거나 [돌보기] 아이콘으로 열고 닫음. 상태.txt 게이지와 돌봄 버튼이 함께 있음 */
@@ -214,10 +224,10 @@
     var box = document.getElementById('tv-carepop');
     if (!box) return;
     if (!tv.careOpen) { box.innerHTML = ''; return; }
-    box.innerHTML = PT.nm(win({ titleId: 'tv-who', title: PT.charName() + ' 돌보기', icon: '#E83A7A', btns: 'close', cls: 'popwin carewin', label: '돌보기', body:
+    box.innerHTML = PT.nm(win({ titleId: 'tv-who', title: PT.charName() + ' 더 보기', icon: '#E83A7A', btns: 'close', cls: 'popwin carewin', label: '돌보기', body:
       '<div class="wbody saybody">' +
       '<div class="invite" id="tv-invite" style="display:none"><button class="btn95 focus" data-act="invite" data-v="1">좋아</button><button class="btn95" data-act="invite" data-v="0">나중에</button></div>' +
-      '<div class="caregrid" id="tv-cmds"></div><div class="caregrid more" id="tv-more"></div>' +
+      '<div class="caregrid more" id="tv-cmds"></div><div id="tv-more" style="display:none"></div>' +
       '<div class="sunk gaugebox" id="tv-gauges"></div></div>' }).replace('<span class="wbtn" aria-hidden="true">×</span>', '<button class="wbtn" data-act="careOpen" aria-label="돌보기 닫기">×</button>'));
     tv.cmdSig = null;
     tv.drawCmds(); tv.update();
@@ -270,22 +280,30 @@
   tv.mount = function () { tv.spriteSig = tv.propSig = tv.bugSig = tv.cmdSig = null; tv.bKey = tv.aKey = null; tv.bUntil = 0; tv.drawCare(); tv.drawCmds(); tv.update(true); };
   tv.drawCmds = function () {
     var S = PT.S, v = S.vcr, el = document.getElementById('tv-cmds');
+    var need = tv.needs(), asleep = PT.isAsleep() || S.lightsOff;
     document.querySelectorAll('#tv-icons .dicon').forEach(function (b) {
-      var k = b.dataset.k, on = (k === 'play' && v.mode === 'play') || (k === 'pause' && v.mode === 'pause') || (k === 'stop' && v.mode === 'stop') || (k === 'care' && tv.careOpen);
-      b.classList.toggle('on', on); b.setAttribute(k === 'care' ? 'aria-expanded' : 'aria-pressed', on);
+      var k = b.dataset.k;
+      if (k === 'care') { b.classList.toggle('on', tv.careOpen); b.setAttribute('aria-expanded', tv.careOpen); return; }
+      b.classList.toggle('need', !!need[k]);
+      if (k === 'sleep') b.querySelector('.dl').textContent = asleep ? '불 켜기' : '불 끄기';
+      if (k === 'repair') { b.disabled = !S.sick; b.setAttribute('aria-label', S.sick ? '수리하기' : '수리하기 (아플 때만 쓸 수 있어요)'); }
     });
-    tv.cmdSig = v.mode + v.repeat + !!v.resume + PT.isAsleep() + v.tape + S.sick + tv.more + tv.careOpen;
+    tv.cmdSig = tv.sig();
     if (!el) return;
     var btn = function (k, first) {
       var c = PT.CARE[k], label = k === 'sleep' && PT.isAsleep() ? '불 켜기' : c.label, dis = k === 'repair' && !S.sick;
       return '<button class="btn95' + (first ? ' focus' : '') + (k === 'repair' && S.sick ? ' alert' : '') + '" data-act="care" data-k="' + k + '"' + (dis ? ' disabled aria-label="수리하기 (아플 때만 쓸 수 있어요)"' : '') + '>' + label + '</button>';
     };
-    el.innerHTML = ['feed', 'clean', 'sleep', 'repair'].map(function (k, i) { return btn(k, i === 0); }).join('') +
-      '<button class="btn95" data-act="careMore" aria-expanded="' + tv.more + '" aria-label="' + (tv.more ? '다른 돌봄 접기' : '다른 돌봄 더 보기') + '">' + (tv.more ? '접기 ▲' : '더 ▼') + '</button>';
-    var more = ['pet', 'hug', 'ball', 'talk', 'hide', 'snack', 'wash', 'dress', 'music', 'tea', 'look'];
-    var mg = document.getElementById('tv-more');
-    mg.innerHTML = tv.more ? more.map(function (k) { return btn(k); }).join('') : '';
-    mg.style.display = tv.more ? '' : 'none';
+    el.innerHTML = ['pet', 'hug', 'talk', 'hide', 'snack', 'wash', 'dress', 'music', 'tea', 'look'].map(function (k, i) { return btn(k, i === 0); }).join('');
+  };
+  /* 지금 필요한 돌봄: 아이콘이 깜빡여서 무엇을 눌러야 할지 알려 줌 */
+  tv.needs = function () {
+    var S = PT.S, s = S.stats, asleep = PT.isAsleep() || S.lightsOff;
+    return { feed: s.full < 30, clean: !!(S.bugs && S.bugs.length), sleep: !asleep && s.energy < 25, repair: !!S.sick, ball: !asleep && s.happy < 40 };
+  };
+  tv.sig = function () {
+    var S = PT.S, v = S.vcr, n = tv.needs();
+    return v.mode + v.repeat + !!v.resume + PT.isAsleep() + S.lightsOff + v.tape + S.sick + tv.careOpen + n.feed + n.clean + n.sleep + n.ball;
   };
   function osdInfo() {
     var S = PT.S, v = S.vcr, t = PT.curTape();
@@ -370,7 +388,7 @@
       var segs = ''; for (var k = 0; k < 12; k++) segs += '<span style="background:' + (k < Math.round(x[1] / 100 * 12) ? '#0A246A' : 'transparent') + '"></span>';
       return '<div class="gauge"><span class="lbl">' + x[0] + '</span><div class="bar">' + segs + '</div><span class="val num">' + Math.round(x[1]) + '</span></div>';
     }).join('') + '<div class="small muted" style="display:flex;justify-content:space-between"><span>' + esc(label) + '</span><span class="num">D+' + PT.daysTogether() + '</span></div>';
-    var sig2 = v.mode + v.repeat + !!v.resume + PT.isAsleep() + v.tape + S.sick + tv.more + tv.careOpen;
+    var sig2 = tv.sig();
     if (sig2 !== tv.cmdSig) tv.drawCmds();
   };
 

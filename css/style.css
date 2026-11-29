@@ -535,3 +535,10 @@ body.mini .device { padding-top: 0; }
 .tour-tip .para { font-size: 13px; line-height: 1.55; margin: 2px 2px 10px; }
 .tour-tip .btnrow { justify-content: flex-end; }
 ol.steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.45; }
+
+/* 지금 필요한 돌봄 아이콘: 노란 테두리로 깜빡임 */
+.dicon.need .ico { animation: needBlink 1s steps(1) infinite; }
+@keyframes needBlink { 0%, 100% { outline: 2px solid #FFE45A; outline-offset: 1px; } 50% { outline: 2px solid transparent; } }
+.dicon:disabled .ico { filter: grayscale(1); }
+.caregrid.more { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.caregrid.more .btn95 { min-width: 0; padding: 0 2px; }
