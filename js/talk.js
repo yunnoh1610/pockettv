@@ -4,6 +4,7 @@
   var BASE = 'https://www.gstatic.com/firebasejs/13.4.0/';
   /* 앞에서부터 써 보고, 없는 모델이면 다음 것으로 */
   var MODELS = ['gemini-3.5-flash-lite', 'gemini-3-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
+  var RECAPTCHA = '6LfTxzcuAAAAANy4pe_YnFKtpYWGzTwLsY2HDsGy'; /* reCAPTCHA v3 사이트 키 (공개 값) */
   var DAILY = 60; /* 하루 대화 수 제한 (무료 한도 보호) */
   var T = PT.talk = { busy: false, err: '' };
   var ai = null, mi = 0, loading = null;
@@ -11,8 +12,10 @@
   function load() {
     if (ai) return Promise.resolve();
     if (loading) return loading;
-    loading = Promise.all([import(BASE + 'firebase-app.js'), import(BASE + 'firebase-ai.js')]).then(function (m) {
+    loading = Promise.all([import(BASE + 'firebase-app.js'), import(BASE + 'firebase-ai.js'), import(BASE + 'firebase-app-check.js')]).then(function (m) {
       var app = m[0].initializeApp(PT.FIREBASE, 'pt-talk');
+      /* App Check: 이 앱에서 온 요청만 AI를 쓸 수 있게 (reCAPTCHA v3, 등록 도메인 yunnoh1610.github.io) */
+      m[2].initializeAppCheck(app, { provider: new m[2].ReCaptchaV3Provider(RECAPTCHA), isTokenAutoRefreshEnabled: true });
       ai = { mod: m[1], inst: m[1].getAI(app, { backend: new m[1].GoogleAIBackend() }) };
     });
     loading.catch(function () { loading = null; });
@@ -55,6 +58,7 @@
   function why(e) {
     var s = String((e && (e.code || '')) + ' ' + (e && e.message || ''));
     if (/api-not-enabled|has not been used|is disabled|SERVICE_DISABLED|PERMISSION_DENIED|403/i.test(s)) return 'AI 대화가 아직 켜지지 않았어요 (Firebase AI Logic)';
+    if (/app.?check/i.test(s)) return 'AI 대화가 보안 설정(App Check) 때문에 막혔어요'
     if (/quota|429|RESOURCE_EXHAUSTED/i.test(s)) return '오늘 AI 대화 한도를 다 썼어요. 잠시 뒤에 다시 해 보세요';
     if (/fetch|network|Failed to/i.test(s) || !navigator.onLine) return '인터넷이 연결되지 않아서 혼잣말로 대답해요';
     return 'AI 대답을 받지 못했어요';
@@ -80,11 +84,11 @@
     if (S.talkDay.n === 0 || S.talkDay.n % 5 === 0) PT.addIntimacy(1);
     if (S.talkDay.n >= DAILY) { setTimeout(function () { reply('오늘은 이야기를 많이 해서 목이 아파… 내일 또 얘기하자.'); }, 600); return; }
     S.talkDay.n++;
-    if (!PT.FIREBASE) { setTimeout(function () { reply(PT.talkLine()); }, 600); return; }
+    if (!PT.FIREBASE) { setTimeout(function () { reply(PT.nm(PT.talkLine())); }, 600); return; }
     load().then(function () { return ask(text); }).then(reply).catch(function (e) {
       console.warn('talk', e);
       T.err = why(e);
-      reply(PT.talkLine());
+      reply(PT.nm(PT.talkLine()));
     });
   };
   T.warm = function () { if (PT.FIREBASE) load().catch(function () {}); };
