@@ -401,7 +401,10 @@
     var el = document.createElement('div');
     el.className = 'coinfloat'; el.textContent = text;
     dev.appendChild(el);
-    setTimeout(function () { el.remove(); }, 1600);
+    setTimeout(function () { el.remove(); }, 1800);
+    var cc = document.querySelector('.sb-coin'), cn = document.getElementById('coins');
+    if (cn) cn.textContent = PT.S.coins;
+    if (cc) { cc.classList.remove('bump'); void cc.offsetWidth; cc.classList.add('bump'); }
   }
   PT.toast = function (msg) {
     msg = PT.nm(String(msg));

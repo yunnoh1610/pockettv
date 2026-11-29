@@ -554,3 +554,9 @@ ol.steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column;
 .msg.err { align-self: center; color: #A00000; font-size: 11px; }
 .chatbody .frow { margin: 0; }
 .chatbody .small { margin: 0; }
+
+/* 코인 획득 표시: 맨 위 코인 칸 바로 아래에서 위로 떠오름 */
+.coinfloat { top: calc(env(safe-area-inset-top, 0px) + 72px); bottom: auto; right: 14px; z-index: 96; font-size: 12px; padding: 3px 7px; background: #FFFFE1; border: 1px solid #000; box-shadow: 2px 2px 0 rgba(0,0,0,.25); animation: coinRise 1.8s steps(9) forwards; }
+@keyframes coinRise { 0% { opacity: 0; transform: translateY(8px) } 15% { opacity: 1; transform: none } 75% { opacity: 1 } 100% { opacity: 0; transform: translateY(-26px) } }
+.sb-coin.bump { animation: coinBump .5s steps(2); }
+@keyframes coinBump { 50% { background: #FFE45A; } }
