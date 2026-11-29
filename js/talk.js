@@ -5,7 +5,6 @@
   /* 앞에서부터 써 보고, 없는 모델이면 다음 것으로 */
   var MODELS = ['gemini-3.5-flash-lite', 'gemini-3-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
   var RECAPTCHA = '6LeCvzcuAAAAAO_2xUzXJyfmNIxsz9IXXD1INLyG'; /* reCAPTCHA Enterprise 키 ID (공개 값) */
-  var DAILY = 60; /* 하루 대화 수 제한 (무료 한도 보호) */
   var T = PT.talk = { busy: false, err: '' };
   var ai = null, mi = 0, loading = null;
 
@@ -86,7 +85,6 @@
     T.busy = true; T.err = '';
     if (T.onChange) T.onChange();
     if (S.talkDay.n === 0 || S.talkDay.n % 5 === 0) PT.addIntimacy(1);
-    if (S.talkDay.n >= DAILY) { setTimeout(function () { reply('오늘은 이야기를 많이 해서 목이 아파… 내일 또 얘기하자.'); }, 600); return; }
     S.talkDay.n++;
     if (!PT.FIREBASE) { setTimeout(function () { reply(PT.nm(PT.talkLine())); }, 600); return; }
     load().then(function () { return ask(text); }).then(reply).catch(function (e) {

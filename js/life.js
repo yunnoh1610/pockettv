@@ -371,8 +371,7 @@
     c.n++;
     PT.month().cares++;
     PT.addIntimacy(1);
-    if (c.n <= 10) PT.earn(5, '돌봄 ' + c.n + '/10');
-    else if (c.n === 11) PT.toast('오늘 돌봄 코인 10번을 다 받았어요. 내일 또 받을 수 있어요');
+    PT.earn(5, '돌봄'); /* 지금은 횟수 제한 없음 */
   }
   function careAnim(kind, line, o) {
     PT.R.care = Object.assign({ kind: kind, line: line, until: PT.now() + 3500 }, o || {});

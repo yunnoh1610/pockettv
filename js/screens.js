@@ -406,7 +406,7 @@
     /* 상태.txt */
     var st = S.stats;
     /* 수치 막대는 맨 위 상태 줄에 있으니 여기는 한 줄 요약만 */
-    if ($('tv-gauges')) $('tv-gauges').innerHTML = '<div class="small" style="display:flex;justify-content:space-between"><span>' + esc(label) + '</span><span class="num muted">오늘 돌봄 코인 ' + Math.min(10, (S.careToday.d === PT.dateKey(PT.now()) ? S.careToday.n : 0)) + '/10</span></div>';
+    if ($('tv-gauges')) $('tv-gauges').innerHTML = '<div class="small" style="display:flex;justify-content:space-between"><span>' + esc(label) + '</span><span class="num muted">오늘 돌봄 ' + (S.careToday.d === PT.dateKey(PT.now()) ? S.careToday.n : 0) + '번</span></div>';
     var sig2 = tv.sig();
     if (sig2 !== tv.cmdSig) tv.drawCmds();
   };
