@@ -7,7 +7,7 @@
     if (!PT.screens[name]) name = 'tv';
     /* 친구를 아직 안 골랐으면 TV 대신 고르기 화면 */
     if (!PT.S.character && ['tv', 'profile', 'shop'].indexOf(name) >= 0) name = 'charselect';
-    if (name !== 'tv') { PT.screens.tv.careOpen = false; PT.screens.tv.chatOpen = false; }
+    if (name !== 'tv') { PT.screens.tv.careOpen = false; PT.screens.tv.chatOpen = false; PT.screens.tv.decor = false; PT.screens.tv.decorSel = null; }
     if (name !== cur) { PT.screens.library.propsOpen = false; PT.screens.memories.playOpen = false; PT.screens.shop.preview = null; if (name === 'charselect') { PT.screens.charselect.sel = null; PT.screens.charselect.draft = null; } }
     if (name === 'shop' && params && params.cat) PT.screens.shop.cat = params.cat;
     cur = name;
@@ -51,12 +51,23 @@
   var A = {
     care: function (el) {
       var k = el.dataset.k, t = PT.screens.tv;
+      if (k === 'decor') { A.decorOpen(); return; }
       if (k === 'talk') { t.chatOpen = true; t.careOpen = false; t.drawCare(); t.drawCmds(); PT.talk.warm(); focusTalk(); return; }
       if (k === 'music' && PT.music.playing) { PT.music.stop(); t.drawCmds(); return; }
       PT.doCare(k);
       if (k === 'music') { var title = PT.music.play(); if (title) PT.say('♪ ' + title + ' 틀어 줄게!', 4); }
       t.update(); t.drawCmds();
     },
+    decorOpen: function () { var t = PT.screens.tv; PT.decor(); t.decor = true; t.decorSel = null; t.careOpen = false; t.chatOpen = false; t.room = null; t.drawCare(); t.drawCmds(); t.update(); },
+    decorSlot: function (el) { var t = PT.screens.tv; t.decorSel = el.dataset.slot; t.drawCare(); t.drawSlots(); },
+    decorPut: function (el) {
+      var t = PT.screens.tv, dec = PT.decor(), id = el.dataset.id, slot = t.decorSel;
+      if (!slot) return;
+      Object.keys(dec).forEach(function (k) { if (id && dec[k] === id) delete dec[k]; });
+      if (id) dec[slot] = id; else delete dec[slot];
+      t.room = null; t.update(); t.drawCare(); t.drawSlots();
+    },
+    decorDone: function () { var t = PT.screens.tv; t.decor = false; t.decorSel = null; t.room = null; t.drawCare(); t.drawSlots(); t.drawCmds(); t.update(); PT.say('방이 새로워졌어!', 3); },
     talkSend: function () { var f = document.getElementById('talk-in'); if (!f) return; PT.talk.send(f.value); f.value = ''; focusTalk(); },
     talkClose: function () { var t = PT.screens.tv; t.chatOpen = false; t.drawCare(); t.drawCmds(); },
     letters: function () { PT.screens.memories.tab = 'letters'; PT.go('memories'); },
@@ -101,7 +112,7 @@
       PT.vhs[k](); PT.screens.tv.drawCmds(); PT.screens.tv.update();
     },
     /* 화면을 누르면 숨바꼭질 중엔 찾기, 평소엔 관찰 */
-    screenTap: function () { if (PT.R.hide) { PT.findHidden(); PT.screens.tv.update(); } else A.careOpen(); },
+    screenTap: function () { if (PT.screens.tv.decor) return; if (PT.R.hide) { PT.findHidden(); PT.screens.tv.update(); } else A.careOpen(); },
     /* 상단 상태 줄을 누르면 TV로 가서 돌보기 창을 연다 */
     statCare: function () { if (cur !== 'tv') PT.go('tv'); var t = PT.screens.tv; t.chatOpen = false; t.careOpen = true; closePop(); t.drawCare(); t.drawCmds(); },
     careOpen: function () { var t = PT.screens.tv; t.chatOpen = false; t.careOpen = !t.careOpen; closePop(); t.drawCare(); t.drawCmds(); },
@@ -271,7 +282,12 @@
     buy: function (el) {
       var S = PT.S, cat = el.dataset.cat, it = PT.itemDef(el.dataset.id), pr = PT.price(it);
       if (!PT.spend(pr)) return;
-      if (cat === 'furniture') { S.furniture.push(it.id); PT.say('우와, ' + it.name + '! 집이 더 좋아졌어.', 4); PT.screens.tv.room = null; }
+      if (cat === 'furniture') {
+        S.furniture.push(it.id); PT.decor();
+        if (PT.autoPlace(it.id)) PT.say('우와, ' + it.name + '! 집이 더 좋아졌어.', 4);
+        else PT.toast('놓을 빈 칸이 없어서 ' + it.name + PT.josa(it.name, '은', '는') + ' 보관함에 넣었어요. TV → 더 보기 → 꾸미기에서 바꿀 수 있어요');
+        PT.screens.tv.room = null;
+      }
       else if (cat === 'outfit') { S.outfits.push(it.id); S.outfit = it.id; PT.say(it.name + ' 입어 볼게!', 4); }
       else if (cat === 'frame') { S.frames.push(it.id); S.frame = it.id; }
       else S.inventory[it.id] = (S.inventory[it.id] || 0) + 1;

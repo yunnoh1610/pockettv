@@ -569,3 +569,13 @@ ol.steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column;
 /* 아이폰 홈 화면 앱에서 아래가 비지 않게 화면 전체를 채움 */
 @media (max-width: 420px), (max-height: 860px) { .device { position: fixed; top: 0; bottom: 0; left: 0; right: 0; height: auto; } }
 body.mini .device { position: relative; }
+
+/* ── 방 꾸미기 ── */
+#tv-slots { position: absolute; inset: 0; z-index: 40; pointer-events: none; }
+.decor-slot { position: absolute; pointer-events: auto; padding: 0; border: 2px dashed #FFE45A; background: rgba(255, 228, 90, .14); cursor: pointer; display: flex; align-items: flex-end; justify-content: center; font: 9px/1.1 DotGothic16, monospace; color: #fff; text-shadow: 1px 1px 0 #000, -1px 0 0 #000; animation: slotBlink 1.2s steps(1) infinite; }
+.decor-slot span { padding: 0 1px 1px; white-space: nowrap; overflow: hidden; max-width: 100%; }
+.decor-slot.empty::before { content: '+'; position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-60%); text-align: center; font-size: 16px; }
+.decor-slot.sel { border-style: solid; background: rgba(255, 228, 90, .34); animation: none; }
+@keyframes slotBlink { 50% { border-color: #FFFFFF; } }
+.decorgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.decorgrid .btn95 { min-width: 0; padding: 0 4px; }

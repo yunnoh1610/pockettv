@@ -223,6 +223,7 @@
   tv.drawCare = function () {
     var box = document.getElementById('tv-carepop');
     if (!box) return;
+    if (tv.decor) { tv.drawDecor(box); return; }
     if (tv.chatOpen) { tv.drawChat(box); return; }
     if (!tv.careOpen) { box.innerHTML = ''; return; }
     box.innerHTML = PT.nm(win({ titleId: 'tv-who', title: PT.charName() + ' 더 보기', icon: '#E83A7A', btns: 'close', cls: 'popwin carewin', label: '돌보기', body:
@@ -232,6 +233,43 @@
       '<div class="sunk gaugebox" id="tv-gauges"></div></div>' }).replace('<span class="wbtn" aria-hidden="true">×</span>', '<button class="wbtn" data-act="careOpen" aria-label="돌보기 닫기">×</button>'));
     tv.cmdSig = null;
     tv.drawCmds(); tv.update();
+  };
+  /* 꾸미기: TV 속 우리 집에 점선 칸이 보이고, 칸을 누르면 아래 창에서 놓을 가구를 고름 */
+  tv.decor = false; tv.decorSel = null;
+  tv.drawDecor = function (box) {
+    var S = PT.S, dec = PT.decor(), slot = PT.SLOTS.filter(function (s) { return s.id === tv.decorSel; })[0];
+    var KIND = { wall: '벽걸이', floor: '바닥 가구', rug: '러그' };
+    var body;
+    if (!S.furniture.length) body = '<p class="para small">아직 가구가 없어요. 상점에서 가구를 사면 여기 칸에 놓을 수 있어요.</p><div class="btnrow"><button class="btn95" data-go="shop">상점 가기</button></div>';
+    else if (!slot) {
+      var stored = S.furniture.filter(function (id) { return !PT.placed(id); });
+      body = '<p class="para small">TV 속 점선 칸을 누르면 그 자리에 놓을 가구를 고를 수 있어요.</p>' +
+        (stored.length ? '<p class="para small muted">보관함: ' + stored.map(function (id) { return esc(PT.itemDef(id).name); }).join(', ') + '</p>' : '');
+    } else {
+      var fit = S.furniture.filter(function (id) { return PT.fitsSlot(id, slot); });
+      body = '<p class="para small">‘' + esc(slot.name) + '’에 놓을 ' + KIND[slot.kind] + PT.josa(KIND[slot.kind], '을', '를') + ' 골라요.</p>' +
+        (fit.length ? '<div class="caregrid decorgrid">' + fit.map(function (id) {
+          var on = dec[slot.id] === id, where = !on && PT.placed(id);
+          return '<button class="btn95' + (on ? ' down' : '') + '" data-act="decorPut" data-id="' + id + '"' + (on ? ' aria-pressed="true"' : '') + '>' + esc(PT.itemDef(id).name) + (where ? ' ↔' : '') + '</button>';
+        }).join('') + (dec[slot.id] ? '<button class="btn95" data-act="decorPut" data-id="">비우기</button>' : '') + '</div>' +
+          '<p class="small muted" style="margin:4px 0 0">↔ 표시는 다른 칸에서 옮겨 와요.</p>'
+          : '<p class="para small muted">이 칸에 맞는 ' + KIND[slot.kind] + PT.josa(KIND[slot.kind], '이', '가') + ' 없어요.</p>');
+    }
+    box.innerHTML = win({ title: '방 꾸미기', icon: '#FFE45A', btns: 'close', cls: 'popwin carewin decorwin', label: '방 꾸미기', body:
+      '<div class="wbody saybody">' + body + '<div class="btnrow" style="padding-top:4px"><button class="btn95 focus" data-act="decorDone">다 했어요</button></div></div>' })
+      .replace('<span class="wbtn" aria-hidden="true">×</span>', '<button class="wbtn" data-act="decorDone" aria-label="꾸미기 끝내기">×</button>');
+    tv.drawSlots();
+  };
+  tv.drawSlots = function () {
+    var stage = document.getElementById('tv-stage'); if (!stage) return;
+    var box = document.getElementById('tv-slots');
+    if (!box) { box = document.createElement('div'); box.id = 'tv-slots'; stage.appendChild(box); }
+    if (!tv.decor) { box.innerHTML = ''; return; }
+    var dec = PT.decor();
+    box.innerHTML = PT.SLOTS.map(function (s) {
+      var id = dec[s.id], name = id ? PT.itemDef(id).name : '';
+      return '<button class="decor-slot' + (id ? '' : ' empty') + (tv.decorSel === s.id ? ' sel' : '') + '" data-act="decorSlot" data-slot="' + s.id + '" style="left:' + s.x + 'px;top:' + s.y + 'px;width:' + s.w + 'px;height:' + s.h + 'px" aria-label="' + esc(s.name) + (name ? ': ' + esc(name) : ': 비어 있음') + '"><span>' + (name ? esc(name) : esc(s.name)) + '</span></button>';
+    }).join('');
   };
   /* 말걸기 창: 입력한 말에 친구가 대답 (대답은 TV 말풍선에도) */
   tv.chatOpen = false;
@@ -298,7 +336,7 @@
     bub.style.setProperty('--tail', tail + 'px');
     tv.bRaf = requestAnimationFrame(tv.bubbleFollow);
   };
-  tv.mount = function () { tv.spriteSig = tv.propSig = tv.bugSig = tv.cmdSig = null; tv.bKey = tv.aKey = null; tv.bUntil = 0; tv.drawCare(); tv.drawCmds(); tv.update(true); };
+  tv.mount = function () { tv.spriteSig = tv.propSig = tv.bugSig = tv.cmdSig = null; tv.bKey = tv.aKey = null; tv.bUntil = 0; tv.drawCare(); tv.drawCmds(); tv.update(true); tv.drawSlots(); };
   tv.drawCmds = function () {
     var S = PT.S, v = S.vcr, el = document.getElementById('tv-cmds');
     var need = tv.needs(), asleep = PT.isAsleep() || S.lightsOff;
@@ -315,7 +353,7 @@
       var c = PT.CARE[k], label = k === 'sleep' && PT.isAsleep() ? '불 켜기' : k === 'music' && PT.music.playing ? '음악 끄기' : c.label, dis = k === 'repair' && !S.sick;
       return '<button class="btn95' + (first ? ' focus' : '') + (k === 'repair' && S.sick ? ' alert' : '') + '" data-act="care" data-k="' + k + '"' + (dis ? ' disabled aria-label="수리하기 (아플 때만 쓸 수 있어요)"' : '') + '>' + label + '</button>';
     };
-    el.innerHTML = ['pet', 'hug', 'talk', 'book', 'hide', 'snack', 'wash', 'dress', 'music', 'tea', 'look'].map(function (k, i) { return btn(k, i === 0); }).join('');
+    el.innerHTML = ['pet', 'hug', 'talk', 'book', 'hide', 'snack', 'wash', 'dress', 'music', 'tea', 'look', 'decor'].map(function (k, i) { return btn(k, i === 0); }).join('');
   };
   /* 지금 필요한 돌봄: 아이콘이 깜빡여서 무엇을 눌러야 할지 알려 줌 */
   tv.needs = function () {
@@ -347,7 +385,8 @@
     if (!$('tv-screen')) return;
     var sc = PT.sceneNow();
     PT.fitStage($('tv-screen'));
-    if (sc.room !== tv.room) { tv.room = sc.room; $('tv-room').innerHTML = PT.roomHTML(sc.room); $('tv-screen').style.setProperty('--wall', (PT.ROOMS[sc.room] || PT.ROOMS.home).wall); $('tv-screen').classList.add('glitch'); setTimeout(function () { var s = $('tv-screen'); if (s) s.classList.remove('glitch'); }, 600); }
+    var showRoom = tv.decor ? 'home' : sc.room;
+    if (showRoom !== tv.room) { tv.room = showRoom; $('tv-room').innerHTML = PT.roomHTML(showRoom); $('tv-screen').style.setProperty('--wall', (PT.ROOMS[showRoom] || PT.ROOMS.home).wall); $('tv-screen').classList.add('glitch'); setTimeout(function () { var s = $('tv-screen'); if (s) s.classList.remove('glitch'); }, 600); }
     var paused = v.mode === 'pause', stopped = v.mode === 'stop';
     $('tv-room').style.filter = 'brightness(' + (stopped ? 0.62 : paused ? 0.8 : 1) + ')';
     $('tv-track').style.opacity = paused ? 0.9 : 0.35;
@@ -858,14 +897,19 @@
       if (p.cat === 'furniture') { act = it.act || 'window'; extraFurn = it.id; }
       else { act = 'window'; outfit = it.id; }
       var own = p.cat === 'furniture' ? S.furniture.indexOf(it.id) >= 0 : S.outfits.indexOf(it.id) >= 0;
-      buy = own ? '<button class="btn95" disabled>' + (p.cat === 'furniture' ? '배치됨' : '보유') + '</button>' : '<button class="btn95 focus" data-act="buy" data-id="' + it.id + '" data-cat="' + p.cat + '">' + PT.price(it) + '코인에 사기</button>';
+      buy = own ? '<button class="btn95" disabled>' + (p.cat === 'furniture' ? (PT.placed(it.id) ? '배치됨' : '보관 중') : '보유') + '</button>' : '<button class="btn95 focus" data-act="buy" data-id="' + it.id + '" data-cat="' + p.cat + '">' + PT.price(it) + '코인에 사기</button>';
     }
     var a = PT.ACTS[act] || {}, R0 = PT.ROOMS[room] || PT.ROOMS.home, spot = (a.spot && R0.spots[a.spot]) || { x: 140, b: 30 };
     /* 가구 미리보기는 잠깐 그 가구를 놓은 집을 그림 */
-    var saved = S.furniture;
-    if (extraFurn && saved.indexOf(extraFurn) < 0) S.furniture = saved.concat([extraFurn]);
+    var saved = PT.decor();
+    if (extraFurn && !PT.placed(extraFurn)) {
+      var tmp = Object.assign({}, saved);
+      var sl = PT.SLOTS.filter(function (x) { return PT.fitsSlot(extraFurn, x) && !tmp[x.id]; })[0] || PT.SLOTS.filter(function (x) { return PT.fitsSlot(extraFurn, x); })[0];
+      if (sl) tmp[sl.id] = extraFurn;
+      S.decor = tmp;
+    }
     var roomHTML = PT.roomHTML(room);
-    S.furniture = saved;
+    S.decor = saved;
     var scene = '<div class="screen pvscreen" data-fit><div class="stage"><div style="position:absolute;inset:0">' + roomHTML + '</div>' +
       '<div class="momo" style="left:' + spot.x + 'px;bottom:' + spot.b + 'px"><div style="position:relative;animation:bob 1s steps(2) infinite">' + PT.charSprite({ state: a.prop === 'sleep' ? 'sleep' : 'happy', scale: 3, outfit: outfit, label: false }) +
       (a.prop && a.prop !== 'sleep' ? '<div class="propslot">' + PT.propHTML(a.prop) + '</div>' : '') + '</div></div></div>' +
@@ -888,7 +932,7 @@
       body = PT.SHOP[cat].map(function (it) {
         var own = cat === 'furniture' ? S.furniture.indexOf(it.id) >= 0 : cat === 'outfit' ? S.outfits.indexOf(it.id) >= 0 : cat === 'frame' ? S.frames.indexOf(it.id) >= 0 : false;
         var pr = PT.price(it), sale = pr !== it.price;
-        var lbl = cat === 'frame' && own ? (S.frame === it.id ? '사용 중' : '쓰기') : own ? (cat === 'furniture' ? '배치됨' : '보유') : pr + '코인';
+        var lbl = cat === 'frame' && own ? (S.frame === it.id ? '사용 중' : '쓰기') : own ? (cat === 'furniture' ? (PT.placed(it.id) ? '배치됨' : '보관 중') : '보유') : pr + '코인';
         var act = cat === 'frame' && own ? (S.frame === it.id ? '' : 'useFrame') : own ? '' : 'buy';
         return row(it.name, (sale && !own ? '오늘 30% 할인 · ' : '') + (it.desc || '') + (cat === 'food' || cat === 'toy' ? (S.inventory[it.id] ? ' · 가방에 ' + S.inventory[it.id] + '개' : '') : ''), lbl, act, it.id, !act, PT.itemIcon(cat, it), cat === 'furniture' || cat === 'outfit');
       }).join('');

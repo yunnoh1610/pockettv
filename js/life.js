@@ -247,7 +247,7 @@
   /* ── 자율 행동 ── */
   function roomActs(room) {
     var extra = [];
-    if (room === 'home') PT.SHOP.furniture.forEach(function (f) { if (f.act && PT.S.furniture.indexOf(f.id) >= 0) extra.push(f.act); });
+    if (room === 'home') PT.SHOP.furniture.forEach(function (f) { if (f.act && PT.placed(f.id)) extra.push(f.act); });
     return extra;
   }
   PT.sceneNow = function () {

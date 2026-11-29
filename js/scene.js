@@ -30,19 +30,49 @@
     cloud: function (x, y) { return d('left:' + x + 'px;top:' + y + 'px;width:46px;height:12px;background:#FFFFFF') + d('left:' + (x + 10) + 'px;top:' + (y - 8) + 'px;width:22px;height:10px;background:#FFFFFF'); }
   };
 
-  /* 상점 가구 (집) */
+  /* 상점 가구: 우리 집의 '자리 칸'에 놓는다. 벽 칸 = 벽걸이, 바닥 칸 = 바닥 가구, 러그 칸 = 러그.
+     칸은 원래 있는 창·액자·시계·화분·침대와 친구가 걸어 다니는 바닥 앞쪽을 피해서 잡았다 (단위: 무대 px, 344×248) */
+  PT.FURN_KIND = { poster: 'wall', clock: 'wall', lamp: 'floor', radio: 'floor', fishbowl: 'floor', rug: 'rug' };
+  PT.SLOTS = [
+    { id: 'w1', kind: 'wall', name: '오른쪽 위 벽', x: 286, y: 18, w: 48, h: 56 },
+    { id: 'w2', kind: 'wall', name: '침대 위 벽', x: 242, y: 90, w: 46, h: 50 },
+    { id: 'f1', kind: 'floor', name: '창 왼쪽 구석', x: 0, y: 106, w: 38, h: 50, tall: true },
+    { id: 'f2', kind: 'floor', name: '창 아래', x: 64, y: 116, w: 42, h: 40 },
+    { id: 'f3', kind: 'floor', name: '화분 옆', x: 158, y: 106, w: 38, h: 50, tall: true },
+    { id: 'rug', kind: 'rug', name: '바닥 러그', x: 36, y: 218, w: 158, h: 22 }
+  ];
   var FURN = {
-    lamp: function () { return F.lampTall(4); },
-    radio: function () { return d('left:56px;bottom:94px;width:34px;height:20px;box-sizing:border-box;background:#C8783A;border:3px solid #2A2420', '', d('left:3px;top:3px;width:8px;height:8px;border-radius:50%;background:#2A2420')) + d('left:60px;bottom:114px;width:2px;height:12px;background:#2A2420'); },
-    fishbowl: function () { return d('left:196px;bottom:92px;width:34px;height:4px;background:#5A3B28') + d('left:200px;bottom:96px;width:26px;height:22px;border-radius:10px 10px 6px 6px;background:rgba(127,180,242,.75);border:2px solid #DDEBFF', '', d('left:8px;top:8px;width:8px;height:5px;background:#E8862A')); },
-    rug: function () { return d('left:20px;bottom:6px;width:180px;height:16px;background:repeating-linear-gradient(90deg,#E8B04B 0 10px,#D6338A 10px 20px);opacity:.8'); },
-    poster: function () { return d('left:230px;top:20px;width:34px;height:44px;background:#1A2A6C;border:3px solid #F4EFE6', '', d('left:12px;top:14px;width:8px;height:8px;background:#F5D300') + d('left:4px;top:30px;width:4px;height:4px;background:#F5D300')); },
-    clock: function () { return d('left:100px;top:12px;width:22px;height:30px;background:#6E4A32;border:3px solid #2A2420', '', d('left:3px;top:4px;width:10px;height:10px;border-radius:50%;background:#F4EFE6')); }
+    lamp: function (s) { return d('left:' + (s.x + 17) + 'px;top:50px;width:4px;height:96px;background:#2A2420') + d('left:' + (s.x + 8) + 'px;top:36px;width:22px;height:16px;border-radius:4px 4px 0 0;background:#E9B25A;box-shadow:0 10px 36px 14px rgba(240,180,76,.22)') + d('left:' + (s.x + 9) + 'px;top:144px;width:20px;height:4px;background:#2A2420'); },
+    radio: function (s) { return d('left:' + (s.x + 4) + 'px;bottom:94px;width:34px;height:20px;box-sizing:border-box;background:#C8783A;border:3px solid #2A2420', '', d('left:3px;top:3px;width:8px;height:8px;border-radius:50%;background:#2A2420')) + d('left:' + (s.x + 8) + 'px;bottom:114px;width:2px;height:12px;background:#2A2420'); },
+    fishbowl: function (s) { return d('left:' + (s.x + 4) + 'px;bottom:92px;width:34px;height:4px;background:#5A3B28') + d('left:' + (s.x + 8) + 'px;bottom:96px;width:26px;height:22px;border-radius:10px 10px 6px 6px;background:rgba(127,180,242,.75);border:2px solid #DDEBFF', '', d('left:8px;top:8px;width:8px;height:5px;background:#E8862A')); },
+    rug: function () { return d('left:40px;bottom:12px;width:150px;height:14px;background:repeating-linear-gradient(90deg,#E8B04B 0 10px,#D6338A 10px 20px)'); },
+    poster: function (s) { return d('left:' + (s.x + 6) + 'px;top:' + (s.y + 4) + 'px;width:34px;height:44px;box-sizing:border-box;background:#1A2A6C;border:3px solid #F4EFE6', '', d('left:12px;top:12px;width:8px;height:8px;background:#F5D300') + d('left:4px;top:28px;width:4px;height:4px;background:#F5D300')); },
+    clock: function (s) { return d('left:' + (s.x + 12) + 'px;top:' + (s.y + 6) + 'px;width:22px;height:30px;background:#6E4A32;border:3px solid #2A2420', '', d('left:3px;top:4px;width:10px;height:10px;border-radius:50%;background:#F4EFE6')); }
+  };
+  /* 놓인 가구 (S.decor: 칸 id → 가구 id). 처음엔 가진 가구를 빈 칸에 차례로 놓아 줌 */
+  PT.decor = function () {
+    var S = PT.S;
+    if (!S.decor) { S.decor = {}; (S.furniture || []).forEach(function (id) { PT.autoPlace(id); }); }
+    return S.decor;
+  };
+  /* 스탠드처럼 키 큰 가구는 창을 가리지 않는 구석 칸(tall)에만 */
+  PT.TALL = { lamp: true };
+  PT.fitsSlot = function (id, s) { return PT.FURN_KIND[id] === s.kind && (!PT.TALL[id] || s.tall); };
+  PT.autoPlace = function (id) {
+    var S = PT.S, dec = S.decor || (S.decor = {});
+    if (PT.placed(id)) return null;
+    var slot = PT.SLOTS.filter(function (s) { return PT.fitsSlot(id, s) && !dec[s.id]; })[0];
+    if (slot) dec[slot.id] = id;
+    return slot || null;
+  };
+  PT.placed = function (id) { var dec = PT.S.decor || PT.decor(); return Object.keys(dec).some(function (k) { return dec[k] === id; }); };
+  PT.decorHTML = function (dec) {
+    return PT.SLOTS.map(function (s) { var id = dec[s.id]; return id && FURN[id] ? FURN[id](s) : ''; }).join('');
   };
 
   var ROOMDRAW = {
     home: function () {
-      var furn = (PT.S.furniture || []).map(function (k) { return FURN[k] ? FURN[k]() : ''; }).join('');
+      var dec = PT.decor(), furn = PT.decorHTML(dec);
       /* 디자인: 도시가 보이는 큰 창, 노을 액자, 시계, 화분, 보라 침대, 분홍 러그 */
       return d('left:14px;top:18px;width:150px;height:112px;box-sizing:border-box;border:5px solid #FFFFFF;box-shadow:0 0 0 2px #6A4FC8;overflow:hidden;background:linear-gradient(180deg,#2F6BFF 0%,#6FA8FF 60%,#B8DCFF 100%)', '',
           d('left:70px;top:8px;width:34px;height:10px;border-radius:6px;background:#FFFFFF') + d('left:84px;top:3px;width:16px;height:9px;border-radius:5px;background:#FFFFFF') +
@@ -56,7 +86,7 @@
         d('left:200px;bottom:94px;width:20px;height:18px;background:#FF8A3D') + d('left:194px;bottom:110px;width:32px;height:26px;border-radius:16px 16px 6px 6px;background:#2EA84A') +
         d('right:10px;bottom:56px;width:96px;height:36px;box-sizing:border-box;background:#7B6CD8;border:4px solid #3A2A7A') + d('right:70px;bottom:88px;width:32px;height:16px;box-sizing:border-box;background:#FFFFFF;border:4px solid #3A2A7A') +
         d('right:12px;bottom:34px;width:6px;height:22px;background:#3A2A7A') + d('right:98px;bottom:34px;width:6px;height:22px;background:#3A2A7A') +
-        d('left:40px;bottom:12px;width:150px;height:14px;background:repeating-linear-gradient(90deg,#FF6ACB 0 10px,#FFB8DC 10px 20px)') + furn;
+        (dec.rug ? '' : d('left:40px;bottom:12px;width:150px;height:14px;background:repeating-linear-gradient(90deg,#FF6ACB 0 10px,#FFB8DC 10px 20px)')) + furn;
     },
     office: function () {
       return F.window(22, 46, 80, 70, '#A9CDE0', '#4C4C52') + d('left:112px;bottom:92px;width:46px;height:64px;background:#4C4C52') + d('left:120px;bottom:156px;width:14px;height:12px;background:#F4EFE6') +
