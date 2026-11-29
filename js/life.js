@@ -450,6 +450,8 @@
         PT.milestone('firstRepair', { title: '처음 고쳐 준 날', how: '특별한 순간 자동 녹화' });
         careCoin(); break;
       case 'music': st.energy = PT.clamp(st.energy + 3); careAnim('music', '이 노래 좋다~ 흥얼흥얼♪', { prop: 'note' }); PT.bump('rest'); careCoin(); break;
+      /* 같이 책 읽기: 친구가 바로 책을 펴고 '책 읽기' 횟수가 올라감 (독서 시간 테이프 열기) */
+      case 'book': PT.setAct('read'); PT.R.nextActAt = PT.now() + 60000; careAnim('read', '같이 읽자! 이 책 재밌어.', { prop: 'book' }); careCoin(); PT.checkUnlocks(); break;
       case 'tea': st.energy = PT.clamp(st.energy + 5); careAnim('tea', '후후, 따뜻한 차 고마워.', { prop: 'cup' }); PT.bump('rest'); careCoin(); break;
     }
   };

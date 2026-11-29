@@ -315,7 +315,7 @@
       var c = PT.CARE[k], label = k === 'sleep' && PT.isAsleep() ? '불 켜기' : k === 'music' && PT.music.playing ? '음악 끄기' : c.label, dis = k === 'repair' && !S.sick;
       return '<button class="btn95' + (first ? ' focus' : '') + (k === 'repair' && S.sick ? ' alert' : '') + '" data-act="care" data-k="' + k + '"' + (dis ? ' disabled aria-label="수리하기 (아플 때만 쓸 수 있어요)"' : '') + '>' + label + '</button>';
     };
-    el.innerHTML = ['pet', 'hug', 'talk', 'hide', 'snack', 'wash', 'dress', 'music', 'tea', 'look'].map(function (k, i) { return btn(k, i === 0); }).join('');
+    el.innerHTML = ['pet', 'hug', 'talk', 'book', 'hide', 'snack', 'wash', 'dress', 'music', 'tea', 'look'].map(function (k, i) { return btn(k, i === 0); }).join('');
   };
   /* 지금 필요한 돌봄: 아이콘이 깜빡여서 무엇을 눌러야 할지 알려 줌 */
   tv.needs = function () {

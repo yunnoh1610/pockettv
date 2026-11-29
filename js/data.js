@@ -173,7 +173,7 @@ PT.UNLOCK_HINT = function (t) {
   switch (u.t) {
     case 'coin': return u.price + '코인으로 살 수 있어요';
     case 'intimacy': return '친밀도 Lv.' + u.lv + '이 되면 열려요';
-    case 'act': return '모모가 ' + PT.ACTS[u.act].label + PT.josa(PT.ACTS[u.act].label, '을', '를') + ' ' + u.n + '번 하면 열려요';
+    case 'act': return '모모가 ' + PT.ACTS[u.act].label + PT.josa(PT.ACTS[u.act].label, '을', '를') + ' ' + u.n + '번 하면 열려요' + (u.act === 'read' ? ' (TV → 더 보기 → 책 읽기)' : '');
     case 'done': return PT.tapeById(u.tape).name + ' 테이프를 ' + u.n + '번 끝내면 열려요';
     case 'season': return { winter: '겨울(12~2월)이나 눈 오는 날 받을 수 있어요', spring: '봄(3~4월)에만 받을 수 있어요', summer: '여름(7~8월)에만 받을 수 있어요' }[u.key];
     case 'days': return '함께한 지 ' + u.days + '일이 되면 열려요';
@@ -239,7 +239,7 @@ PT.CARE = {
   pet: { label: '쓰다듬기', icon: 'heart' }, hug: { label: '안기', icon: 'hug' }, ball: { label: '공놀이', icon: 'ball' },
   talk: { label: '말걸기', icon: 'talk' }, hide: { label: '숨바꼭질', icon: 'eye' },
   snack: { label: '간식', icon: 'candy' }, wash: { label: '씻기', icon: 'drop' }, dress: { label: '옷', icon: 'shirt' },
-  music: { label: '음악', icon: 'note' }, tea: { label: '차', icon: 'cup' }, look: { label: '관찰', icon: 'look' }
+  music: { label: '음악', icon: 'note' }, book: { label: '책 읽기', icon: 'book' }, tea: { label: '차', icon: 'cup' }, look: { label: '관찰', icon: 'look' }
 };
 PT.VHS_PAGES = [
   { name: 'VHS', keys: ['rew', 'play', 'pause', 'stop', 'eject'] },
