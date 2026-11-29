@@ -1,10 +1,10 @@
 /* 포켓티비 서비스 워커: 앱 파일을 저장해 두고 오프라인에서도 열리게 한다.
    파일을 고치면 VERSION을 올려야 사용자 기기에 새 버전이 들어간다. */
-var VERSION = 'pockettv-v37';
+var VERSION = 'pockettv-v38';
 var APP = [
   './', './index.html', './manifest.webmanifest',
   './css/style.css', './data/pockettv-sprites.json',
-  './js/data.js', './js/core.js', './js/life.js', './js/scene.js', './js/sprites.js', './js/screens.js', './js/cloud.js', './js/app.js',
+  './js/data.js', './js/core.js', './js/life.js', './js/scene.js', './js/sprites.js', './js/screens.js', './js/cloud.js', './js/music.js', './js/talk.js', './js/app.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'
 ];
 /* 글꼴(Google Fonts, jsDelivr의 Galmuri)은 처음 받을 때 함께 저장 */

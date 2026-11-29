@@ -7,7 +7,7 @@
     if (!PT.screens[name]) name = 'tv';
     /* 친구를 아직 안 골랐으면 TV 대신 고르기 화면 */
     if (!PT.S.character && ['tv', 'profile', 'shop'].indexOf(name) >= 0) name = 'charselect';
-    if (name !== 'tv') PT.screens.tv.careOpen = false;
+    if (name !== 'tv') { PT.screens.tv.careOpen = false; PT.screens.tv.chatOpen = false; }
     if (name !== cur) { PT.screens.library.propsOpen = false; PT.screens.memories.playOpen = false; PT.screens.shop.preview = null; if (name === 'charselect') { PT.screens.charselect.sel = null; PT.screens.charselect.draft = null; } }
     if (name === 'shop' && params && params.cat) PT.screens.shop.cat = params.cat;
     cur = name;
@@ -23,6 +23,8 @@
     }
   };
   var heldPop = null;
+  /* 대화 창을 열거나 보낸 뒤 입력 칸에 바로 커서 */
+  function focusTalk() { setTimeout(function () { var f = document.getElementById('talk-in'); if (f) f.focus({ preventScroll: true }); }, 60); }
   PT.rerender = function (fresh) {
     var sc = PT.screens[cur];
     var scroller = app.querySelector('.scroll'), top = scroller && !fresh ? scroller.scrollTop : 0;
@@ -47,7 +49,16 @@
 
   /* ── 버튼 동작 ── */
   var A = {
-    care: function (el) { PT.doCare(el.dataset.k); PT.screens.tv.update(); PT.screens.tv.drawCmds(); },
+    care: function (el) {
+      var k = el.dataset.k, t = PT.screens.tv;
+      if (k === 'talk') { t.chatOpen = true; t.careOpen = false; t.drawCare(); t.drawCmds(); PT.talk.warm(); focusTalk(); return; }
+      if (k === 'music' && PT.music.playing) { PT.music.stop(); t.drawCmds(); return; }
+      PT.doCare(k);
+      if (k === 'music') { var title = PT.music.play(); if (title) PT.say('♪ ' + title + ' 틀어 줄게!', 4); }
+      t.update(); t.drawCmds();
+    },
+    talkSend: function () { var f = document.getElementById('talk-in'); if (!f) return; PT.talk.send(f.value); f.value = ''; focusTalk(); },
+    talkClose: function () { var t = PT.screens.tv; t.chatOpen = false; t.drawCare(); t.drawCmds(); },
     letters: function () { PT.screens.memories.tab = 'letters'; PT.go('memories'); },
     tour: function () { A.closeModal && document.querySelector('.modal') && A.closeModal(); PT.startTour(); },
     tourNext: function () { tourStep(1); },
@@ -92,8 +103,8 @@
     /* 화면을 누르면 숨바꼭질 중엔 찾기, 평소엔 관찰 */
     screenTap: function () { if (PT.R.hide) { PT.findHidden(); PT.screens.tv.update(); } else A.careOpen(); },
     /* 상단 상태 줄을 누르면 TV로 가서 돌보기 창을 연다 */
-    statCare: function () { if (cur !== 'tv') PT.go('tv'); var t = PT.screens.tv; t.careOpen = true; closePop(); t.drawCare(); t.drawCmds(); },
-    careOpen: function () { var t = PT.screens.tv; t.careOpen = !t.careOpen; closePop(); t.drawCare(); t.drawCmds(); },
+    statCare: function () { if (cur !== 'tv') PT.go('tv'); var t = PT.screens.tv; t.chatOpen = false; t.careOpen = true; closePop(); t.drawCare(); t.drawCmds(); },
+    careOpen: function () { var t = PT.screens.tv; t.chatOpen = false; t.careOpen = !t.careOpen; closePop(); t.drawCare(); t.drawCmds(); },
     popClose: function () { closePop(); },
     /* 친구 고르기: 카드를 누르면 고르기만, [확인]에서 이름과 함께 정함 */
     pickChar: function (el) {
@@ -570,11 +581,13 @@
       PT.cloud.onApply = function () { PT.setAct(PT.chooseAct()); PT.rerender(true); };
       PT.cloud.onAsk = function () { PT.ui.animNext = true; PT.screens.settings.tab = 'etc'; if (cur === 'settings') PT.rerender(); else PT.go('settings'); };
       PT.cloud.init();
+      PT.talk.onChange = function () { PT.screens.tv.drawTalk(); };
+      PT.music.onEnd = function () { if (cur === 'tv') PT.screens.tv.drawCmds(); };
     }
     PT.R.nextActAt = PT.now() + 8000;
     document.addEventListener('click', onClick);
     document.addEventListener('change', onChange);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closePops(); closePop(); if (document.querySelector('.modal')) A.closeModal(); } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'talk-in' && !e.isComposing) { e.preventDefault(); A.talkSend(); return; } if (e.key === 'Escape') { closePops(); closePop(); if (document.querySelector('.modal')) A.closeModal(); } });
     document.addEventListener('input', function (e) { var el = e.target.closest('[data-ch]'); if (el && el.tagName !== 'SELECT' && el.type !== 'time') onChange(e); });
     if (MINI) { renderMini(); applyTheme(); }
     else {

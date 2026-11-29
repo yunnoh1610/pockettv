@@ -223,6 +223,7 @@
   tv.drawCare = function () {
     var box = document.getElementById('tv-carepop');
     if (!box) return;
+    if (tv.chatOpen) { tv.drawChat(box); return; }
     if (!tv.careOpen) { box.innerHTML = ''; return; }
     box.innerHTML = PT.nm(win({ titleId: 'tv-who', title: PT.charName() + ' 더 보기', icon: '#E83A7A', btns: 'close', cls: 'popwin carewin', label: '돌보기', body:
       '<div class="wbody saybody">' +
@@ -231,6 +232,26 @@
       '<div class="sunk gaugebox" id="tv-gauges"></div></div>' }).replace('<span class="wbtn" aria-hidden="true">×</span>', '<button class="wbtn" data-act="careOpen" aria-label="돌보기 닫기">×</button>'));
     tv.cmdSig = null;
     tv.drawCmds(); tv.update();
+  };
+  /* 말걸기 창: 입력한 말에 친구가 대답 (대답은 TV 말풍선에도) */
+  tv.chatOpen = false;
+  tv.drawChat = function (box) {
+    var name = PT.charName();
+    box.innerHTML = win({ title: esc(name) + PT.josa(name, '과', '와') + ' 대화', icon: '#E83A7A', btns: 'close', cls: 'popwin carewin chatwin', label: '말걸기', body:
+      '<div class="wbody chatbody"><div class="chatlog sunk" id="talk-log" aria-live="polite"></div>' +
+      '<div class="frow"><input id="talk-in" class="field" maxlength="100" placeholder="하고 싶은 말" autocomplete="off" enterkeyhint="send" aria-label="하고 싶은 말"><button class="btn95" data-act="talkSend">보내기</button></div>' +
+      '<p class="small muted">대답을 만들려고 대화 내용이 Google Gemini로 보내져요</p></div>' })
+      .replace('<span class="wbtn" aria-hidden="true">×</span>', '<button class="wbtn" data-act="talkClose" aria-label="대화 닫기">×</button>');
+    tv.drawTalk();
+  };
+  tv.drawTalk = function () {
+    var el = document.getElementById('talk-log'); if (!el) return;
+    var T = PT.talk, name = PT.charName(), log = T.log().slice(-12);
+    el.innerHTML = (log.length ? '' : '<div class="msg it muted">' + esc(name) + '에게 아무 말이나 걸어 보세요.</div>') +
+      log.map(function (m) { return m.me ? '<div class="msg me">' + esc(m.me) + '</div>' : '<div class="msg it"><b>' + esc(name) + '</b> ' + esc(m.it) + '</div>'; }).join('') +
+      (T.busy ? '<div class="msg it muted"><b>' + esc(name) + '</b> …</div>' : '') +
+      (T.err ? '<div class="msg err">' + esc(T.err) + '</div>' : '');
+    el.scrollTop = el.scrollHeight;
   };
   /* ── 말풍선 ──
      사건 대사(일어났다, 돌봄 대답, 놀자, 숨바꼭질)는 바로 바꿔 보여 주고,
@@ -291,7 +312,7 @@
     tv.cmdSig = tv.sig();
     if (!el) return;
     var btn = function (k, first) {
-      var c = PT.CARE[k], label = k === 'sleep' && PT.isAsleep() ? '불 켜기' : c.label, dis = k === 'repair' && !S.sick;
+      var c = PT.CARE[k], label = k === 'sleep' && PT.isAsleep() ? '불 켜기' : k === 'music' && PT.music.playing ? '음악 끄기' : c.label, dis = k === 'repair' && !S.sick;
       return '<button class="btn95' + (first ? ' focus' : '') + (k === 'repair' && S.sick ? ' alert' : '') + '" data-act="care" data-k="' + k + '"' + (dis ? ' disabled aria-label="수리하기 (아플 때만 쓸 수 있어요)"' : '') + '>' + label + '</button>';
     };
     el.innerHTML = ['pet', 'hug', 'talk', 'hide', 'snack', 'wash', 'dress', 'music', 'tea', 'look'].map(function (k, i) { return btn(k, i === 0); }).join('');

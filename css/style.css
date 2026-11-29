@@ -542,3 +542,15 @@ ol.steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column;
 .dicon:disabled .ico { filter: grayscale(1); }
 .caregrid.more { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
 .caregrid.more .btn95 { min-width: 0; padding: 0 2px; }
+
+/* ── 말걸기 창 ── */
+.chatbody { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
+.chatlog { height: 150px; overflow-y: auto; background: #fff; padding: 6px; display: flex; flex-direction: column; gap: 5px; font-size: 12px; line-height: 1.45; overscroll-behavior: contain; }
+.msg { max-width: 85%; padding: 3px 7px; word-break: keep-all; overflow-wrap: anywhere; }
+.msg.me { align-self: flex-end; background: var(--tb1, #000080); color: #fff; }
+.msg.it { align-self: flex-start; background: #FFFFE1; border: 1px solid #000; }
+.msg.it b { font-weight: 400; color: #E83A7A; margin-right: 2px; }
+.msg.muted { color: #808080; }
+.msg.err { align-self: center; color: #A00000; font-size: 11px; }
+.chatbody .frow { margin: 0; }
+.chatbody .small { margin: 0; }

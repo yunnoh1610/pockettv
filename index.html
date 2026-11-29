@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#7C6CD6">
 <meta name="description" content="테이프를 넣으면 작은 친구의 하루가 시작되는 레트로 VHS 육성 앱">
 <title>포켓티비 VHS 에디션</title>
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&amp;family=Do+Hyeon&amp;family=Gowun+Batang:wght@700&amp;family=Gaegu:wght@700&amp;family=Black+Han+Sans&amp;family=Hi+Melody&amp;family=Gamja+Flower&amp;family=Jua&amp;family=Single+Day&amp;family=Yeon+Sung&amp;family=Dokdo&amp;family=Kirang+Haerang&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=37">
+<link rel="stylesheet" href="css/style.css?v=38">
 </head>
 <body>
 <div class="device" id="device">
@@ -24,14 +24,16 @@
   <div id="popwin" aria-live="polite"></div>
   <div id="app" style="display:contents"></div>
 </div>
-<script src="js/data.js?v=37"></script>
-<script src="js/core.js?v=37"></script>
-<script src="js/life.js?v=37"></script>
-<script src="js/scene.js?v=37"></script>
-<script src="js/sprites.js?v=37"></script>
-<script src="js/screens.js?v=37"></script>
-<script src="js/cloud.js?v=37"></script>
-<script src="js/app.js?v=37"></script>
+<script src="js/data.js?v=38"></script>
+<script src="js/core.js?v=38"></script>
+<script src="js/life.js?v=38"></script>
+<script src="js/scene.js?v=38"></script>
+<script src="js/sprites.js?v=38"></script>
+<script src="js/screens.js?v=38"></script>
+<script src="js/cloud.js?v=38"></script>
+<script src="js/music.js?v=38"></script>
+<script src="js/talk.js?v=38"></script>
+<script src="js/app.js?v=38"></script>
 <script>
   /* iOS: 두 손가락 확대(제스처) 막기 — 앱처럼 화면 크기 고정 */
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
