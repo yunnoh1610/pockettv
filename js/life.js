@@ -619,7 +619,7 @@
     var S = PT.S, tr = PT.topTraits(1)[0], m = PT.month();
     var fav = Object.keys(m.acts).sort(function (a, b) { return m.acts[b] - m.acts[a]; })[0];
     var body = [
-      '안녕! 나 모모야.',
+      '안녕! 나 모모이야.',
       '우리가 함께한 지 벌써 ' + PT.daysTogether() + '일이 됐어.',
       fav ? '요즘 나는 ' + (PT.ACTS[fav] ? PT.ACTS[fav].label : '이것저것') + '에 푹 빠져 있어.' : '',
       tr ? '다들 나보고 ' + PT.TRAITS[tr].name + ' 성격이래. 너랑 지내서 그런가 봐.' : '',
