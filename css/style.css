@@ -560,3 +560,12 @@ ol.steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column;
 @keyframes coinRise { 0% { opacity: 0; transform: translateY(8px) } 15% { opacity: 1; transform: none } 75% { opacity: 1 } 100% { opacity: 0; transform: translateY(-26px) } }
 .sb-coin.bump { animation: coinBump .5s steps(2); }
 @keyframes coinBump { 50% { background: #FFE45A; } }
+
+/* 뜨개질 */
+@keyframes needleL { 50% { transform: rotate(32deg); } }
+@keyframes needleR { 50% { transform: rotate(-32deg); } }
+@keyframes scarfGrow { from { height: 4px; } to { height: 24px; } }
+@keyframes yarnRoll { 50% { transform: rotate(45deg); } }
+/* 아이폰 홈 화면 앱에서 아래가 비지 않게 화면 전체를 채움 */
+@media (max-width: 420px), (max-height: 860px) { .device { position: fixed; top: 0; bottom: 0; left: 0; right: 0; height: auto; } }
+body.mini .device { position: relative; }

@@ -86,7 +86,10 @@
       return F.window(22, 40, 70, 64, '#2E3A60', '#5A3B28') +
         d('left:110px;bottom:92px;width:70px;height:74px;background:#8A8A90;border:4px solid #3A3A40', '', d('left:14px;bottom:0;width:34px;height:30px;background:#2A2420', '', d('left:6px;bottom:4px;width:22px;height:14px;background:#F0782A;box-shadow:0 0 22px 8px rgba(240,120,42,.45)', 'flicker'))) +
         d('right:10px;bottom:40px;width:110px;height:40px;box-sizing:border-box;background:#A41C64;border:4px solid #3A1428;border-radius:12px 12px 0 0') + d('right:16px;bottom:78px;width:98px;height:20px;background:#C8327A;border:4px solid #3A1428;border-bottom:0') +
-        d('left:120px;bottom:12px;width:24px;height:16px;border-radius:12px 12px 4px 4px;background:#E8B04B;border:2px solid #2A2420') + F.rug(30, 200, '#5E8A5A');
+        d('left:120px;bottom:12px;width:24px;height:16px;border-radius:12px 12px 4px 4px;background:#E8B04B;border:2px solid #2A2420') + F.rug(30, 200, '#5E8A5A') +
+        d('right:124px;bottom:30px;width:12px;height:12px;border-radius:50%;background:#7FB4F2;border:2px solid #2A2420') + d('right:136px;bottom:28px;width:12px;height:12px;border-radius:50%;background:#F5D300;border:2px solid #2A2420') +
+        d('right:120px;bottom:12px;width:34px;height:20px;box-sizing:border-box;background:repeating-linear-gradient(90deg,#B07A48 0 4px,#8A5A3A 4px 6px);border:3px solid #2A2420;border-radius:0 0 6px 6px') +
+        d('right:20px;bottom:150px;width:50px;height:6px;background:#2A2420') + d('right:26px;bottom:114px;width:16px;height:36px;background:repeating-linear-gradient(180deg,#7FB4F2 0 4px,#FFFFFF 4px 8px);border:2px solid #2A2420;border-top:0') + d('right:48px;bottom:124px;width:16px;height:26px;background:repeating-linear-gradient(180deg,#F5D300 0 4px,#F25AA3 4px 8px);border:2px solid #2A2420;border-top:0');
     },
     study: function () {
       return F.shelf(20) + F.shelf(80) + F.window(150, 36, 60, 56, '#A9CDE0', '#4C4C52') + F.desk(8) + d('right:126px;bottom:124px;width:4px;height:26px;background:#2A2420') + d('right:118px;bottom:146px;width:18px;height:10px;background:#F5D300;box-shadow:0 8px 18px 4px rgba(245,211,0,.3)');
@@ -164,7 +167,13 @@
       case 'ball': return d('left:-20px;bottom:0;width:14px;height:14px;border-radius:50%;background:#E9B25A;border:3px solid #2A2420;box-sizing:border-box;animation:hop .45s ease-in-out infinite');
       case 'heart': return '<div style="position:absolute;left:24px;top:-18px;animation:floatUp 1.5s ease-out infinite">' + HEART + '</div>';
       case 'sleep': return d('left:50px;top:-14px;font-size:18px;animation:zz 2s ease-out infinite', 'osd', 'Zz');
-      case 'yarn': return d('right:-14px;bottom:6px;width:16px;height:16px;border-radius:50%;background:#F25AA3;border:3px solid #2A2420;box-sizing:border-box') + d('left:14px;bottom:20px;width:30px;height:3px;background:#C4C4D0;transform:rotate(-20deg)');
+      /* 뜨개질: 바닥의 털실 공에서 실이 올라와 두 바늘 사이로, 바늘 아래로 목도리가 조금씩 자람 */
+      case 'yarn': return d('left:-64px;bottom:-38px;width:22px;height:22px;border-radius:50%;background:repeating-linear-gradient(135deg,#F25AA3 0 4px,#D23A85 4px 7px);border:3px solid #2A2420;box-sizing:border-box;animation:yarnRoll 1.2s steps(2) infinite') +
+        d('left:-50px;bottom:-18px;width:38px;height:2px;background:#F25AA3;transform:rotate(-40deg);transform-origin:left center') +
+        d('left:-36px;bottom:4px;width:30px;height:4px;background:#F25AA3;border:2px solid #2A2420;border-bottom:0') +
+        d('left:-34px;top:56px;width:26px;height:24px;background:repeating-linear-gradient(180deg,#F25AA3 0 4px,#FFF4FA 4px 8px);border:2px solid #2A2420;border-top:0;animation:scarfGrow 40s steps(8) forwards') +
+        d('left:-40px;bottom:-2px;width:3px;height:24px;background:#E8E8F0;border:1px solid #2A2420;transform:rotate(40deg);transform-origin:bottom center;animation:needleL .5s steps(2) infinite', '', d('left:-2px;top:-4px;width:5px;height:4px;background:#F5D300;border:1px solid #2A2420')) +
+        d('left:-6px;bottom:-2px;width:3px;height:24px;background:#E8E8F0;border:1px solid #2A2420;transform:rotate(-40deg);transform-origin:bottom center;animation:needleR .5s steps(2) infinite', '', d('left:-2px;top:-4px;width:5px;height:4px;background:#F5D300;border:1px solid #2A2420'));
       case 'bowl': return d('right:-18px;bottom:4px;width:22px;height:12px;border-radius:0 0 10px 10px;background:#F4EFE6;border:3px solid #2A2420;box-sizing:border-box') + d('right:-10px;bottom:18px;width:2px;height:8px;background:rgba(255,255,255,.7);animation:floatUp 1.8s ease-out infinite');
       case 'laptop': return d('right:-22px;bottom:8px;width:26px;height:18px;background:#1E2228;border:3px solid #2A2420;box-sizing:border-box', '', d('left:2px;top:2px;right:2px;bottom:2px;background:#6FA8E8'));
       case 'pan': return d('right:-24px;bottom:22px;width:24px;height:8px;background:#2A2420') + d('right:-34px;bottom:24px;width:12px;height:3px;background:#2A2420');
