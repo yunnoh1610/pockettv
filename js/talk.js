@@ -4,7 +4,7 @@
   var BASE = 'https://www.gstatic.com/firebasejs/13.4.0/';
   /* 앞에서부터 써 보고, 없는 모델이면 다음 것으로 */
   var MODELS = ['gemini-3.5-flash-lite', 'gemini-3-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
-  var RECAPTCHA = '6LfTxzcuAAAAANy4pe_YnFKtpYWGzTwLsY2HDsGy'; /* reCAPTCHA Enterprise 키 ID (공개 값) */
+  var RECAPTCHA = '6LeCvzcuAAAAAO_2xUzXJyfmNIxsz9IXXD1INLyG'; /* reCAPTCHA Enterprise 키 ID (공개 값) */
   var DAILY = 60; /* 하루 대화 수 제한 (무료 한도 보호) */
   var T = PT.talk = { busy: false, err: '' };
   var ai = null, mi = 0, loading = null;
