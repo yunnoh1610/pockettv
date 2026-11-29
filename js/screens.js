@@ -140,9 +140,9 @@
         ['빨리감기 (다음 장면)', 'vhs', 'ff', false, PT.curTape().mode !== 'story'], ['반복 재생', 'vhs', 'repeat', v.repeat], ['이어보기', 'vhs', 'resume', false, !v.resume], ['-'], ['테이프 선반...', 'go', 'library']];
     },
     view: function () { return [['관찰하기', 'care', 'look'], ['성장 기록...', 'go', 'profile'], ['상점...', 'go', 'shop'], ['-'], ['미니 TV 창', 'miniTV', '']]; },
-    help: function () { return [['포켓티비 정보', 'about', '']]; },
+    help: function () { return [['사용 방법 보기', 'tour', ''], ['포켓티비 정보', 'about', '']]; },
     start: function () {
-      return [['상점', 'go', 'shop'], ['성장 기록', 'go', 'profile'], ['친구 바꾸기', 'go', 'charselect'], ['새 테이프 만들기', 'go', 'newtape'], ['-'], ['미니 TV 창', 'miniTV', ''], ['시작 마법사', 'go', 'intro'], ['-'], ['설정', 'go', 'settings']];
+      return [['상점', 'go', 'shop'], ['성장 기록', 'go', 'profile'], ['친구 바꾸기', 'go', 'charselect'], ['새 테이프 만들기', 'go', 'newtape'], ['-'], ['미니 TV 창', 'miniTV', ''], ['시작 마법사', 'go', 'intro'], ['사용 방법 보기', 'tour', ''], ['-'], ['설정', 'go', 'settings']];
     }
   };
   PT.menuHTML = function (key) {
@@ -168,15 +168,15 @@
           '<div class="osd" style="position:absolute;left:8px;bottom:6px;font-size:12px">SP 0:00:00</div>' +
           '<div aria-hidden="true" style="position:absolute;left:0;right:0;height:10px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 2px,transparent 2px 7px);animation:track 7s linear infinite"></div></div>' +
           '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.55">' +
-          '<h1 style="font-size:17px;line-height:1.35">포켓티비에 오신 것을 환영합니다</h1>' +
+          '<h1 style="font-size:17px;line-height:1.35">' + (has ? '포켓티비에 오신 것을 환영합니다' : '어서 오세요') + '</h1>' +
           (has ? '<p class="para">테이프를 넣으면 모모의 새로운 하루가 시작돼요.</p><p class="para">함께 보낸 순간은 녹화되고, 테이프 선반은 하나씩 채워져요.</p><p class="para muted">계속하려면 [시작 &gt;]을 누르세요.</p>'
-            : '<p class="para">먼저 함께 지낼 친구를 한 명 골라 주세요.</p><p class="para">비디, 브라운, 플로피, 리모가 기다리고 있어요.</p><p class="para muted">계속하려면 [다음 &gt;]을 누르세요.</p>') +
+            : '<p class="para">TV 속 작은 친구를 키우는 앱이에요.</p><ol class="steps"><li>친구를 고르고 이름 짓기</li><li>친구는 TV 안에서 혼자 지내요</li><li>배고프거나 지저분하면 돌봐 주기</li></ol>') +
           '</div></div><div class="sep" style="margin:0 4px"></div>' +
-          '<div class="btnrow" style="padding:10px 6px 6px"><button class="btn95" data-go="library">&lt; 테이프</button><button class="btn95 focus" data-go="' + (has ? 'tv' : 'charselect') + '">' + (has ? '시작 &gt;' : '다음 &gt;') + '</button><button class="btn95" data-go="settings" style="min-width:64px">설정</button></div>' }) +
-        iconRow([{ g: 'start', label: has ? '시작' : '다음', go: has ? 'tv' : 'charselect' }].concat(SHORTCUTS().slice(1)), '바로 가기'));
+          '<div class="btnrow" style="padding:10px 6px 6px">' + (has ? '<button class="btn95" data-go="library">&lt; 테이프</button>' : '') + '<button class="btn95 focus" data-go="' + (has ? 'tv' : 'charselect') + '">' + (has ? '시작 &gt;' : '다음 &gt;') + '</button><button class="btn95" data-go="settings" style="min-width:64px">설정</button></div>' }) +
+        (has ? iconRow([{ g: 'start', label: '시작', go: 'tv' }].concat(SHORTCUTS().slice(1)), '바로 가기') : ''));
     },
     /* 안내 문구는 화면을 먼저 보여 준 뒤 알림 팝업으로 */
-    mount: function () { setTimeout(function () { if (PT.showTip && location.hash === '#intro') PT.showTip('앱을 열 때와 테이프를 꺼냈을 때 이 화면이 나와요. 설정 → 화면에서 끌 수 있어요.'); }, 700); }
+    mount: function () { setTimeout(function () { if (PT.showTip && location.hash === '#intro' && PT.S.character) PT.showTip('앱을 열 때와 테이프를 꺼냈을 때 이 화면이 나와요. 설정 → 화면에서 끌 수 있어요.'); }, 700); }
   };
 
   /* ════════ TV ════════ */

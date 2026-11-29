@@ -49,6 +49,10 @@
   var A = {
     care: function (el) { PT.doCare(el.dataset.k); PT.screens.tv.update(); PT.screens.tv.drawCmds(); },
     letters: function () { PT.screens.memories.tab = 'letters'; PT.go('memories'); },
+    tour: function () { A.closeModal && document.querySelector('.modal') && A.closeModal(); PT.startTour(); },
+    tourNext: function () { tourStep(1); },
+    tourPrev: function () { tourStep(-1); },
+    tourEnd: function () { endTour(); },
     careMore: function () { var t = PT.screens.tv; t.more = !t.more; t.drawCmds(); },
     menu: function (el) {
       var open = el.classList.contains('open');
@@ -72,7 +76,7 @@
       var first = pop.querySelector('.pitem'); if (first) first.focus();
     },
     about: function () {
-      modal(PT.ui.win({ title: '포켓티비 정보', btns: 'close', body: '<div class="wbody"><div style="display:flex;gap:12px;align-items:center"><span class="portrait-sm">' + PT.charSprite({ state: 'happy', scale: 2, label: false }) + '</span><div class="stack"><b>포켓티비 VHS 에디션</b><span class="small">버전 2.0 · 함께한 지 ' + PT.daysTogether() + '일</span><span class="small muted">' + PT.esc(PT.charName()) + PT.josa(PT.charName(), '과', '와') + ' 함께 테이프를 넣고, 녹화하고, 추억을 모아요.</span></div></div><div class="btnrow"><button class="btn95 focus" data-act="closeModal">확인</button></div></div>' }));
+      modal(PT.ui.win({ title: '포켓티비 정보', btns: 'close', body: '<div class="wbody"><div style="display:flex;gap:12px;align-items:center"><span class="portrait-sm">' + PT.charSprite({ state: 'happy', scale: 2, label: false }) + '</span><div class="stack"><b>포켓티비 VHS 에디션</b><span class="small">버전 2.0 · 함께한 지 ' + PT.daysTogether() + '일</span><span class="small muted">' + PT.esc(PT.charName()) + PT.josa(PT.charName(), '과', '와') + ' 함께 테이프를 넣고, 녹화하고, 추억을 모아요.</span></div></div><div class="btnrow"><button class="btn95" data-act="tour">사용 방법 보기</button><button class="btn95 focus" data-act="closeModal">확인</button></div></div>' }));
     },
     apply: function () { PT.save(); PT.toast('설정을 적용했어요'); },
     setTab: function (el) { PT.screens.settings.tab = el.dataset.v; PT.rerender(true); },
@@ -106,6 +110,7 @@
       var n = PT.charName();
       c.sel = null; c.draft = null;
       PT.go('tv');
+      if (first && !S.flags.tour) setTimeout(PT.startTour, 2200);
       PT.say(first || changed ? '안녕! 나는 ' + n + PT.josa(n, '이야', '야') + '. ' + (first ? '앞으로 잘 부탁해.' : '이제 내가 같이 지낼게.') : n + PT.josa(n, '이', '') + '라고 불러 줘서 고마워!', 6);
     },
     charCancel: function () { var c = PT.screens.charselect; c.sel = null; c.draft = null; PT.go('settings'); },
@@ -399,6 +404,55 @@
     if (cur === 'intro' || cur === 'charselect' || !cur) { if (!popQueue.some(function (q) { return q.line === o.line; })) popQueue.push(o); return; }
     showPop(o);
   };
+  /* ── 사용 안내: 화면의 한 곳을 비추고 무엇을 하는 곳인지 설명 ── */
+  var TOUR = [
+    ['.tvplayer .screen-row', 'TV 속 친구', '모모는 이 TV 안에서 스스로 하루를 보내요. 앱을 꺼 둬도 시간은 계속 흘러요.'],
+    ['.statbar', '상태 보기', '포만감·행복·에너지가 30 아래로 내려가면 막대가 빨갛게 변해요. 누르면 돌보기 창이 열려요.'],
+    ['#tv-icons [data-k="care"]', '돌보기', '먹이기, 청소하기, 불 끄기, 수리하기로 모모를 챙겨 주세요. TV 화면을 눌러도 열려요.'],
+    ['#tv-icons [data-go="library"]', '테이프', '테이프를 바꾸면 모모가 그 테이프 속 하루를 보내요. 정해 둔 시간이 되면 저절로 바뀌기도 해요.'],
+    ['#tv-icons [data-k="rec"]', '녹화', '마음에 드는 순간에 누르면 추억으로 남아요. 아래 [추억]에서 다시 볼 수 있어요.'],
+    ['.statbar .sb-coin', '코인', '돌봐 주기, 테이프 끝까지 보기, 매일 들르기로 코인이 모여요. 누르면 상점으로 가요.'],
+    ['.taskbar [data-go="settings"]', '내 생활에 맞추기', '설정 → 생활 시간에 기상·출근·취침 시간을 넣으면 모모도 그 시간에 맞춰 움직여요.']
+  ];
+  var tourI = -1;
+  PT.startTour = function () {
+    closePops(); closePop();
+    PT.screens.tv.careOpen = false;
+    if (cur !== 'tv') PT.go('tv'); else PT.screens.tv.drawCare();
+    tourI = 0;
+    setTimeout(drawTour, 250);
+  };
+  function tourStep(d) { tourI = Math.max(0, tourI + d); if (tourI >= TOUR.length) endTour(); else drawTour(); }
+  function endTour() {
+    tourI = -1; PT.S.flags.tour = true; PT.save();
+    var o = document.getElementById('tour'); if (o) o.remove();
+  }
+  function drawTour() {
+    var old = document.getElementById('tour'); if (old) old.remove();
+    if (tourI < 0) return;
+    var step = TOUR[tourI], dev = document.getElementById('device'), el = document.querySelector(step[0]);
+    if (!el) return tourStep(1);
+    var dr = dev.getBoundingClientRect(), r = el.getBoundingClientRect(), pad = 4;
+    var hole = { x: r.left - dr.left - pad, y: r.top - dr.top - pad, w: r.width + pad * 2, h: r.height + pad * 2 };
+    var last = tourI === TOUR.length - 1;
+    var box = document.createElement('div');
+    box.id = 'tour';
+    box.innerHTML = '<div class="tour-hole" style="left:' + hole.x + 'px;top:' + hole.y + 'px;width:' + hole.w + 'px;height:' + hole.h + 'px"></div>' +
+      PT.ui.win({ title: '사용 방법 (' + (tourI + 1) + '/' + TOUR.length + ') - ' + step[1], icon: '#FFE45A', btns: 'close', cls: 'tour-tip', body:
+        '<div class="wbody"><p class="para">' + PT.esc(PT.nm(step[2])) + '</p><div class="btnrow">' +
+        (tourI > 0 ? '<button class="btn95" data-act="tourPrev">&lt; 이전</button>' : '') +
+        '<button class="btn95 focus" data-act="tourNext">' + (last ? '시작하기' : '다음 &gt;') + '</button>' +
+        (last ? '' : '<button class="btn95" data-act="tourEnd">건너뛰기</button>') + '</div></div>'  }).replace('<span class="wbtn" aria-hidden="true">×</span>', '<button class="wbtn" data-act="tourEnd" aria-label="안내 닫기">×</button>');
+    dev.appendChild(box);
+    /* 설명 창은 비춘 곳 아래에, 자리가 모자라면 위에 */
+    var tip = box.querySelector('.tour-tip'), W = dr.width, tw = Math.min(320, W - 24);
+    tip.style.width = tw + 'px';
+    var th = tip.offsetHeight, below = hole.y + hole.h + 10, y = below + th <= dr.height - 8 ? below : Math.max(8, hole.y - th - 10);
+    tip.style.left = Math.round(Math.min(Math.max(12, hole.x + hole.w / 2 - tw / 2), W - tw - 12)) + 'px';
+    tip.style.top = Math.round(y) + 'px';
+    var f = tip.querySelector('.focus'); if (f) f.focus();
+  }
+  window.addEventListener('resize', function () { if (tourI >= 0) drawTour(); });
   PT.onEvent = function (type, d) {
     var tvs = PT.screens.tv, name = PT.charName();
     /* 시작 화면을 먼저 보여 주고, 알림은 TV 화면에 들어간 다음에 띄움 (더 중요한 것 하나만 기억) */

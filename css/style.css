@@ -527,3 +527,11 @@ html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-si
   }
 }
 body.mini .device { padding-top: 0; }
+
+/* ── 사용 안내 ── */
+#tour { position: absolute; inset: 0; z-index: 95; }
+.tour-hole { position: absolute; box-shadow: 0 0 0 9999px rgba(20, 10, 60, .55); outline: 2px dashed #FFE45A; outline-offset: 0; pointer-events: none; transition: left .2s, top .2s, width .2s, height .2s; }
+.tour-tip { position: absolute; animation: popCenter .16s steps(3); }
+.tour-tip .para { font-size: 13px; line-height: 1.55; margin: 2px 2px 10px; }
+.tour-tip .btnrow { justify-content: flex-end; }
+ol.steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.45; }
