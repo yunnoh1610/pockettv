@@ -213,6 +213,7 @@
   PT.notify = function (title, body) {
     if (!PT.S.opts.notify || !('Notification' in window) || Notification.permission !== 'granted') return;
     if (document.visibilityState === 'visible') return;
-    try { new Notification('포켓티비 · ' + PT.nm(title), { body: PT.nm(body), silent: true }); } catch (e) { /* 일부 브라우저 미지원 */ }
+    /* tag가 같으면 새 알림이 앞 알림을 바꿔서, 오래 두어도 알림 센터에 쌓이지 않음 */
+    try { new Notification('포켓티비 · ' + PT.nm(title), { body: PT.nm(body), silent: true, tag: 'pockettv-' + title }); } catch (e) { /* 일부 브라우저 미지원 */ }
   };
 })();

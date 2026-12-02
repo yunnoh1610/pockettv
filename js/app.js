@@ -13,7 +13,7 @@
     cur = name;
     if (location.hash.slice(1) !== name) history.replaceState(null, '', location.pathname + location.search + '#' + name);
     PT.rerender(true);
-    if (name === 'tv' && popQueue.length && !document.querySelector('#popwin.show')) setTimeout(function () { if (popQueue.length && !document.querySelector('#popwin.show')) showPop(popQueue.shift()); }, heldPop ? 1200 : 500);
+    if (name === 'tv' && popQueue.length && !document.querySelector('#popwin.show')) setTimeout(function () { var nx = !document.querySelector('#popwin.show') && nextPop(); if (nx) showPop(nx); }, heldPop ? 1200 : 500);
     if (name === 'tv' && heldPop) {
       var hp = heldPop; heldPop = null;
       setTimeout(function () {
@@ -117,6 +117,7 @@
     statCare: function () { if (cur !== 'tv') PT.go('tv'); var t = PT.screens.tv; t.chatOpen = false; t.careOpen = true; closePop(); t.drawCare(); t.drawCmds(); },
     careOpen: function () { var t = PT.screens.tv; t.chatOpen = false; t.careOpen = !t.careOpen; closePop(); t.drawCare(); t.drawCmds(); },
     popClose: function () { closePop(); },
+    popCloseAll: function () { popQueue = []; closePop(); },
     /* 친구 고르기: 카드를 누르면 고르기만, [확인]에서 이름과 함께 정함 */
     pickChar: function (el) {
       var c = PT.screens.charselect;
@@ -359,19 +360,54 @@
     if (!toggler) closePops();
     /* 알림 팝업 안의 단추: 먼저 알림을 닫고 동작 → 그 동작의 대답이 새 알림으로 뜸 */
     var inPop = (a || g) && (a || g).closest('#popwin');
-    if (inPop && !(a && a.disabled)) { closePop(); if (a && a.dataset.act === 'popClose') return; }
+    if (inPop && !(a && a.disabled)) { if (a && a.dataset.act === 'popCloseAll') popQueue = []; closePop(); if (a && /^popClose/.test(a.dataset.act)) return; }
     if (g) { e.preventDefault(); PT.beep(440); PT.go(g.dataset.go); return; }
     if (a && A[a.dataset.act] && !a.disabled) { PT.audio && PT.S.opts.sound && PT.audio(); A[a.dataset.act](a); PT.save(); }
   }
 
   /* ── 알림 팝업: 대사·초대·방송·버그·아픔 같은 일이 생기면 바탕화면 아래쪽에 창으로 뜸 ── */
-  var popTimer = null, popSerial = 0, popLevel = 0, popQueue = [], popLine = '';
+  var popTimer = null, popSerial = 0, popLevel = 0, popQueue = [], popLine = '', popKind = '';
   var POP_LEVEL = { say: 1, info: 2, bc: 2, bug: 3, invite: 3, sick: 4 };
   /* 알림을 닫으면 기다리던 다음 알림이 이어서 뜸 */
   function closePop() {
-    clearTimeout(popTimer); popLevel = 0; popLine = '';
+    clearTimeout(popTimer); popLevel = 0; popLine = ''; popKind = '';
     var box = document.getElementById('popwin'); if (box) { box.classList.remove('show'); box.innerHTML = ''; }
-    if (popQueue.length) { var nx = popQueue.shift(); setTimeout(function () { showPop(nx); }, 160); }
+    var nx = nextPop(); if (nx) setTimeout(function () { showPop(nx); }, 160);
+  }
+  /* 기다리는 알림 줄: 오래 켜 두어도 끝없이 쌓이지 않게
+     - 같은 종류는 가장 새 것 하나만 (버그 1마리, 2마리, 3마리… → 마지막 것만)
+     - 5분 넘게 기다린 알림은 버림 (아픔 경고만 남김)
+     - 최대 3개, 넘치면 덜 중요한 것부터 버림 */
+  var QUEUE_MAX = 3, QUEUE_AGE = 5 * 60 * 1000;
+  function queuePop(o) {
+    o.at = Date.now();
+    popQueue = popQueue.filter(function (q) { return q.line !== o.line && (o.kind === 'info' || q.kind !== o.kind); });
+    popQueue.push(o);
+    setTimeout(allBtn, 0);
+    while (popQueue.length > QUEUE_MAX) {
+      var low = 0;
+      popQueue.forEach(function (q, i) { if ((POP_LEVEL[q.kind] || 1) < (POP_LEVEL[popQueue[low].kind] || 1)) low = i; });
+      popQueue.splice(low, 1);
+    }
+  }
+  /* 기다리는 알림이 있으면 [모두 닫기 (N)] 단추를 함께 보여 줌 */
+  function allBtn() {
+    var box = document.getElementById('popwin'); if (!box || !box.classList.contains('show')) return;
+    var b = box.querySelector('[data-act="popCloseAll"]'), n = popQueue.length;
+    if (!n) { if (b) b.remove(); return; }
+    if (!b) {
+      var row = box.querySelector('.btnrow');
+      if (!row) { row = document.createElement('div'); row.className = 'btnrow'; box.querySelector('.popbody').appendChild(row); }
+      b = document.createElement('button'); b.className = 'btn95'; b.dataset.act = 'popCloseAll'; row.appendChild(b);
+    }
+    b.textContent = '모두 닫기 (' + (n + 1) + ')';
+  }
+  function nextPop() {
+    var now = Date.now();
+    popQueue = popQueue.filter(function (q) { return q.kind === 'sick' || now - (q.at || now) < QUEUE_AGE; });
+    /* 이미 고친 문제는 띄우지 않음 */
+    popQueue = popQueue.filter(function (q) { return !(q.kind === 'bug' && !(PT.S.bugs && PT.S.bugs.length)) && !(q.kind === 'sick' && !PT.S.sick); });
+    return popQueue.shift() || null;
   }
   PT.closePop = closePop;
   PT.showTip = function (line) { showPop({ kind: 'say', title: '알림', off: true, ico: PT.ui.info, line: line, sec: 5 }); };
@@ -383,10 +419,10 @@
     if (showing && popLine === o.line) return;
     if (popQueue.some(function (q) { return q.line === o.line; })) return;
     if (showing) {
-      if (lv < popLevel) { if (o.kind !== 'say') popQueue.push(o); return; } /* 더 중요한 알림이 떠 있으면 줄 서서 기다림 */
-      if (lv === popLevel && o.kind !== 'say' && popLevel >= 2) { popQueue.push(o); return; }
+      if (lv < popLevel) { if (o.kind !== 'say') queuePop(o); return; } /* 더 중요한 알림이 떠 있으면 줄 서서 기다림 */
+      if (lv === popLevel && o.kind !== 'say' && popLevel >= 2) { if (popKind === o.kind && o.kind !== 'info') { /* 같은 종류면 새 내용으로 바꿔 띄움 */ } else { queuePop(o); return; } }
     }
-    popSerial++; popLevel = lv; popLine = o.line;
+    popSerial++; popLevel = lv; popLine = o.line; popKind = o.kind;
     var btns = (o.buttons || []).map(function (b, i) {
       var attr = b[1] === 'go' ? ' data-go="' + b[2] + '"' : ' data-act="' + b[1] + '"' + (b[2] ? ' data-k="' + b[2] + '"' : '') + (b[3] != null ? ' data-v="' + b[3] + '"' : '');
       return '<button class="btn95' + (i === 0 ? ' focus' : '') + '"' + attr + '>' + b[0] + '</button>';
@@ -396,6 +432,7 @@
       '<div class="wbody popbody" role="' + (lv >= 3 ? 'alertdialog' : 'status') + '"><div class="say">' + (o.ico || PT.ui.heart) + '<span>' + PT.esc(PT.nm(o.line)) + '</span></div>' + (btns ? '<div class="btnrow">' + btns + '</div>' : '') + '</div>' }))
       .replace('<span class="wbtn" aria-hidden="true">×</span>', '<button class="wbtn" data-act="popClose" aria-label="알림 닫기">×</button>');
     box.classList.remove('show'); void box.offsetWidth; box.classList.add('show');
+    allBtn();
     clearTimeout(popTimer);
     if (o.sec) popTimer = setTimeout(closePop, o.sec * 1000);
   }
@@ -431,7 +468,7 @@
     var o = { kind: 'info', title: warn ? '경고' : alertTitle(msg), off: false, icon: warn ? '#E8B93C' : '#A6CAF0', ico: warn ? PT.ui.warn : PT.ui.info, line: msg, sec: warn ? 4 : 3 };
     if (/편지/.test(msg)) { o.buttons = [['편지 보기', 'letters'], ['나중에', 'popClose']]; o.sec = 8; }
     /* 시작 마법사·친구 고르기 중엔 기다렸다가 TV에서 */
-    if (cur === 'intro' || cur === 'charselect' || !cur) { if (!popQueue.some(function (q) { return q.line === o.line; })) popQueue.push(o); return; }
+    if (cur === 'intro' || cur === 'charselect' || !cur) { queuePop(o); return; }
     showPop(o);
   };
   /* ── 사용 안내: 화면의 한 곳을 비추고 무엇을 하는 곳인지 설명 ── */
